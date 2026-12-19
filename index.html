@@ -90,6 +90,22 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent2);outlin
 @keyframes rip{to{transform:scale(1);opacity:0}}
 .preview-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 2px 12px;padding:10px 12px 10px 18px;border-radius:20px}
 .preview-top h2{font-size:17px;margin:0}
+.preview-body{display:grid;grid-template-columns:minmax(0,1fr) 108px;gap:18px;align-items:start}
+.stage{min-width:0}
+.page{display:none}.page.current{display:block}
+.capturing .page{display:block!important;margin-bottom:20px}
+.measure{position:absolute;left:-99999px;top:0;visibility:hidden;pointer-events:none;aspect-ratio:auto;max-width:none;box-shadow:none}
+.pager{display:flex;align-items:center;justify-content:center;gap:14px;margin:16px auto 0;width:max-content;padding:8px 12px;border-radius:18px}
+.pager span{font-weight:700;font-variant-numeric:tabular-nums;min-width:96px;text-align:center}
+.pager button{padding:8px 12px}.pager svg{width:18px;height:18px;display:block;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+button:disabled{opacity:.35;pointer-events:none}
+.thumbs{display:flex;flex-direction:column;gap:14px;position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto;padding:6px;scrollbar-width:thin}
+.thumb{flex:none;width:108px;height:151px;padding:0;border-radius:7px;border:2px solid #ffffff30;background:#fff;box-shadow:0 8px 20px #0006}
+.thumb.active{border-color:var(--accent);box-shadow:0 0 0 3px #8fa2ff40,0 8px 24px #5b6cff66}
+.thumb .tin{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none}
+.thumb .page{display:block!important;box-shadow:none;border-radius:0;margin:0}
+.thumb b{position:absolute;right:5px;bottom:5px;z-index:2;background:#000c;color:#fff;font-size:11px;line-height:1;border-radius:8px;padding:3px 7px}
+@media(max-width:700px){.preview-body{grid-template-columns:1fr}.thumbs{flex-direction:row;position:static;max-height:none}}
 .paper{background:var(--paper);color:#171717;container-type:inline-size;width:100%;max-width:794px;aspect-ratio:210/297;margin:0 auto;padding:34px 34px 40px;border-radius:10px;box-shadow:0 30px 80px #000a,0 0 0 1px #ffffff30,0 0 70px #5b6cff30}
 .sheet-title[hidden]{display:none}
 .sheet-title{flex-wrap:wrap;display:flex;justify-content:space-between;gap:15px;align-items:end;border-bottom:1px solid #dfe3e8;padding-bottom:12px;margin-bottom:18px}
@@ -99,7 +115,8 @@ input[type=text]{margin-top:10px}input[type=text]:focus{outline:0;border-color:v
 .name-line{font-size:12px;color:#777;white-space:nowrap}
 .rows{display:flex;flex-direction:column;gap:9px}
 .practice-group{display:flex;flex-direction:column;gap:4px}
-.row-info{display:flex;align-items:baseline;flex-wrap:wrap;column-gap:9px;font:12px/1.4 system-ui,sans-serif;color:#667085;padding:0 2px 1px}
+.row-info{display:flex;align-items:baseline;flex-wrap:wrap;column-gap:9px;font-family:system-ui,sans-serif;font-size:calc(var(--info,12) * 100cqw / 794);line-height:1.4;color:#667085;padding:0 2px 1px}
+.demo .row-info{font-size:12px}
 .row-info .pinyin{font-weight:750;color:#344054}
 .practice-row{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:5px}
 .cell{aspect-ratio:1;position:relative;isolation:isolate;display:flex;align-items:center;justify-content:center;border:1px solid #9da5b1;color:#c5c9d0;font-family:"Noto Sans CJK SC","Microsoft YaHei","SimSun",sans-serif;font-size:calc(70cqw / var(--cols));line-height:1;min-width:0;overflow:hidden;transition:background-color .2s,box-shadow .2s}
@@ -151,16 +168,20 @@ footer p{margin:0 0 8px}
  .bg,.ring,footer,header,.guide,.controls,.preview-top{display:none!important}
  main{display:block;padding:0;margin:0;max-width:none}
  .preview-wrap{width:210mm;animation:none}
- .paper{width:210mm;min-height:297mm;margin:0;padding:12mm 12mm 10mm;box-shadow:none;border-radius:0}
+ .preview-body,.stage{display:block}
+ .pager,.thumbs,.measure{display:none!important}
+ #pages .page{display:block!important;width:210mm;height:296mm;aspect-ratio:auto;margin:0;padding:12mm 12mm 10mm;box-shadow:none;border-radius:0;break-after:page;overflow:hidden}
+ #pages .page:last-child{break-after:auto}
  .rows{gap:2.2mm}
  .practice-row{gap:1.5mm}
  .cell{border-color:#929292}
  .cell .ln{border-color:#bdbdbd}
- .row-info{color:#555;font-size:9pt}
+ .row-info{color:#555}
 }
 </style>
 </head>
 <body>
+<div class="paper measure" id="measure" aria-hidden="true"></div>
 <div class="bg fx" aria-hidden="true"><i></i><i></i><i></i></div>
 <header>
 <a class="tt top" href="https://www.tiktok.com/@xvq.live" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg><span>@xvq.live</span></a>
@@ -201,6 +222,11 @@ footer p{margin:0 0 8px}
 <section class="panel glass controls">
 <div class="setting-option">
 <label class="check-option" for="showInfo"><input id="showInfo" type="checkbox"> <span data-i18n="showInfo">Show pinyin and translation above each row</span></label>
+</div>
+<div class="slider-block setting-option" id="infoSizeBox" hidden>
+<div class="slider-head"><label for="infoSize" data-i18n="infoSizeLabel">Pinyin and translation size</label><span class="value" id="infoSizeVal">12</span></div>
+<input id="infoSize" type="range" min="8" max="24" value="12">
+<div class="range-ends"><span data-i18n="small">Small</span><span data-i18n="large">Large</span></div>
 </div>
 <div class="setting-option">
 <label class="check-option" for="black"><input id="black" type="checkbox" checked> <span data-i18n="blackLabel">Black model characters</span><span class="setting-visual cell-visual" aria-hidden="true"><span class="mini-cell">你</span></span></label>
@@ -243,9 +269,16 @@ footer p{margin:0 0 8px}
 <button class="secondary" id="print" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V4h10v5M7 17H5a1 1 0 0 1-1-1v-5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v5a1 1 0 0 1-1 1h-2M7 14h10v6H7z"/></svg><span data-i18n="print">Print</span></button>
 </div>
 </div>
-<div class="paper" id="paper">
-<div class="sheet-title" id="sheetTitle"></div>
-<div class="rows" id="output"></div>
+<div class="preview-body">
+<div class="stage">
+<div id="pages"></div>
+<div class="pager glass">
+<button type="button" id="prevPage" aria-label="Previous page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+<span id="pageLabel"></span>
+<button type="button" id="nextPage" aria-label="Next page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+</div>
+</div>
+<aside class="thumbs" id="thumbs" aria-label="Pages"></aside>
 </div>
 </section>
 </main>
@@ -255,8 +288,9 @@ footer p{margin:0 0 8px}
 <article class="glass gcard"><div><h3><span class="gnum">2</span><span data-l="en">Title and name field</span><span data-l="pl">Tytuł i pole na imię</span></h3><p data-l="en">Switch the title on or off and type your own. It also becomes the file name of the downloaded PDF. The name field can be hidden, show a name line, or a name and class line.</p><p data-l="pl">Włącz lub wyłącz tytuł i wpisz własny. Stanie się też nazwą pobranego pliku PDF. Pole na imię można ukryć, pokazać samo imię albo imię i klasę.</p></div><div><div class="demo"><div class="sheet-title"><strong>汉字书写练习</strong><span class="name-line">Name: ____________  Class: ______</span></div></div></div></article>
 <article class="glass gcard"><div><h3><span class="gnum">3</span><span data-l="en">Build a practice row</span><span data-l="pl">Zbuduj wiersz ćwiczeń</span></h3><p data-l="en">Every row has a black model character, gray characters to trace and empty cells for free writing. Use the checkbox and the sliders to set how many of each there are and how many rows each character gets. The summary under the sliders shows the totals.</p><p data-l="pl">Każdy wiersz ma czarny znak wzorcowy, szare znaki do obrysowania i puste kratki do pisania. Pole wyboru i suwaki ustawiają, ile jest czego i ile wierszy dostaje każdy znak. Podsumowanie pod suwakami pokazuje sumy.</p></div><div><div class="demo" data-demo="row"></div><div class="legend"><span><span class="mini-cell">你</span><span data-l="en">black model</span><span data-l="pl">czarny wzór</span></span><span><span class="mini-cell gray-char">你</span><span data-l="en">gray tracing</span><span data-l="pl">szary do obrysowania</span></span><span><span class="mini-cell empty-char"></span><span data-l="en">empty</span><span data-l="pl">pusta</span></span></div></div></article>
 <article class="glass gcard"><div><h3><span class="gnum">4</span><span data-l="en">Pick a grid</span><span data-l="pl">Wybierz kratkę</span></h3><p data-l="en">There are three grid styles: a plus, an X, or a plus and an X laid over each other.</p><p data-l="pl">Są trzy rodzaje kratek: sam plus, sam X albo plus i X nałożone na siebie.</p></div><div><div class="demo" data-demo="grids"></div></div></article>
-<article class="glass gcard"><div><h3><span class="gnum">5</span><span data-l="en">Extra options</span><span data-l="pl">Dodatkowe opcje</span></h3><p data-l="en">Pinyin and translation shows the reading and meaning above each row. Fill the rest of the sheet adds empty rows with the chosen grid until the A4 page is full. It is off by default.</p><p data-l="pl">Pinyin i tłumaczenie pokazuje wymowę i znaczenie nad każdym wierszem. Wypełnienie reszty arkusza dodaje puste wiersze z wybraną kratką, aż strona A4 będzie pełna. Domyślnie jest wyłączone.</p></div><div><div class="demo"><div class="row-info"><span class="pinyin">nǐ hǎo</span><span class="meaning">hello</span></div><div class="practice-row" data-demo="info" style="margin-top:6px"></div></div></div></article>
-<article class="glass gcard solo"><div><h3><span class="gnum">6</span><span data-l="en">Print or save</span><span data-l="pl">Drukuj lub zapisz</span></h3><p data-l="en">Download PDF saves the sheet as a PDF named after your title. Print opens the print dialog: choose A4 and no margins. The EN and PL buttons at the top switch the language.</p><p data-l="pl">Pobierz PDF zapisuje arkusz jako plik PDF nazwany tak jak Twój tytuł. Drukuj otwiera okno drukowania: wybierz A4 i brak marginesów. Przyciski EN i PL na górze zmieniają język.</p></div></article>
+<article class="glass gcard"><div><h3><span class="gnum">5</span><span data-l="en">Extra options</span><span data-l="pl">Dodatkowe opcje</span></h3><p data-l="en">Pinyin and translation shows the reading and meaning above each row. Fill the rest of the sheet adds empty rows with the chosen grid until the A4 page is full. It is off by default. With pinyin on, an extra slider sets the size of the small text.</p><p data-l="pl">Pinyin i tłumaczenie pokazuje wymowę i znaczenie nad każdym wierszem. Wypełnienie reszty arkusza dodaje puste wiersze z wybraną kratką, aż strona A4 będzie pełna. Domyślnie jest wyłączone. Gdy pinyin jest włączony, dodatkowy suwak ustawia rozmiar małego tekstu.</p></div><div><div class="demo"><div class="row-info"><span class="pinyin">nǐ hǎo</span><span class="meaning">hello</span></div><div class="practice-row" data-demo="info" style="margin-top:6px"></div></div></div></article>
+<article class="glass gcard solo"><div><h3><span class="gnum">6</span><span data-l="en">Many sheets</span><span data-l="pl">Wiele arkuszy</span></h3><p data-l="en">When there are too many rows for one sheet, more A4 sheets are added automatically and a row that does not fit moves to the next sheet. Use the arrows under the preview or click a small numbered preview on its right to switch sheets. Download PDF and Print include all sheets.</p><p data-l="pl">Gdy wierszy jest za dużo na jeden arkusz, automatycznie dodawane są kolejne arkusze A4, a wiersz, który się nie mieści, przechodzi na następny. Strzałki pod podglądem lub małe ponumerowane podglądy po jego prawej stronie przełączają arkusze. Pobierz PDF i Drukuj obejmują wszystkie arkusze.</p></div></article>
+<article class="glass gcard solo"><div><h3><span class="gnum">7</span><span data-l="en">Print or save</span><span data-l="pl">Drukuj lub zapisz</span></h3><p data-l="en">Download PDF saves the sheet as a PDF named after your title. Print opens the print dialog: choose A4 and no margins. The EN and PL buttons at the top switch the language.</p><p data-l="pl">Pobierz PDF zapisuje arkusz jako plik PDF nazwany tak jak Twój tytuł. Drukuj otwiera okno drukowania: wybierz A4 i brak marginesów. Przyciski EN i PL na górze zmieniają język.</p></div></article>
 <div><button type="button" class="back" data-back><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><span data-l="en">Back to the generator</span><span data-l="pl">Wróć do generatora</span></button></div>
 </section>
 <footer>
@@ -267,10 +301,10 @@ footer p{margin:0 0 8px}
 <script src="https://cdn.jsdelivr.net/npm/pinyin-pro@3.26.0/dist/index.js"></script>
 <script>
 const $=id=>document.getElementById(id);
-let lang='en',nameMode='none';
+let lang='en',nameMode='none',cur=0,pageCount=1,lastW=794,thT;
 const translations={
-en:{title:'Chinese Character Writing Sheet Generator',subtitle:'Create printable practice sheets for Chinese characters.',settings:'Sheet settings',characters:'Chinese characters',charactersHint:'Enter characters or words. Each character gets its own practice row.',grayLabel:'Gray tracing characters',blackLabel:'Black model characters',blankLabel:'Empty practice cells',repeatLabel:'Number of practice rows',none:'None',many:'Many',few:'Few',gridType:'Grid type',generate:'Update preview',showInfo:'Show pinyin and translation above each row',printHint:'Character size automatically fits each cell. The sheet is formatted for A4 printing.',preview:'Sheet preview',pdf:'Download PDF',print:'Print',sheetTitle:'汉字书写练习 · Character practice',name:'Name: ______________________________',nameClassText:'Name: ______________________  Class: ______',showTitle:'Show sheet title',fillLabel:'Fill the rest of the sheet with empty cells',betaNote:'Beta version: errors may occur, and the site is being improved.',createdBy:'Created by',aiNote:'made with ChatGPT and Claude',nameField:'Name field',nameNone:'None',nameOnly:'Name',nameClass:'Name and class',footer:'Practice carefully and keep each character balanced.',ratio:'Per row: {b} black · {g} gray · {e} empty cells ({t} total).',emptyMessage:'Enter at least one Chinese character.'},
-pl:{title:'Generator arkuszy do pisania chińskich znaków',subtitle:'Twórz arkusze do ćwiczenia pisania chińskich znaków.',settings:'Ustawienia arkusza',characters:'Chińskie znaki',charactersHint:'Wpisz znaki lub słowa. Każdy znak otrzyma osobny wiersz ćwiczeń.',grayLabel:'Szare znaki do obrysowywania',blackLabel:'Czarne znaki wzorcowe',blankLabel:'Puste kratki do ćwiczenia',repeatLabel:'Liczba wierszy ćwiczeń',none:'Brak',many:'Dużo',few:'Mało',gridType:'Rodzaj kratki',generate:'Odśwież podgląd',showInfo:'Pokaż pinyin i tłumaczenie nad każdym wierszem',printHint:'Rozmiar znaku automatycznie dopasowuje się do kratki. Arkusz jest przygotowany do druku A4.',preview:'Podgląd arkusza',pdf:'Pobierz PDF',print:'Drukuj',sheetTitle:'汉字书写练习 · Ćwiczenie pisania znaków',name:'Imię: ______________________________',nameClassText:'Imię: ______________________  Klasa: ______',showTitle:'Pokaż tytuł arkusza',fillLabel:'Wypełnij resztę arkusza pustymi kratkami',betaNote:'Wersja beta: mogą występować błędy, a strona jest ulepszana.',createdBy:'Stworzone przez',aiNote:'stworzone przy użyciu ChatGPT i Claude',nameField:'Pole na imię',nameNone:'Brak',nameOnly:'Imię',nameClass:'Imię i klasa',footer:'Pisz starannie i zachowuj proporcje każdego znaku.',ratio:'W każdym wierszu: {b} czarne · {g} szare · {e} puste kratki (łącznie {t}).',emptyMessage:'Wpisz przynajmniej jeden chiński znak.'}
+en:{title:'Chinese Character Writing Sheet Generator',subtitle:'Create printable practice sheets for Chinese characters.',settings:'Sheet settings',characters:'Chinese characters',charactersHint:'Enter characters or words. Each character gets its own practice row.',grayLabel:'Gray tracing characters',blackLabel:'Black model characters',blankLabel:'Empty practice cells',repeatLabel:'Number of practice rows',none:'None',many:'Many',few:'Few',gridType:'Grid type',generate:'Update preview',showInfo:'Show pinyin and translation above each row',printHint:'Character size automatically fits each cell. The sheet is formatted for A4 printing.',preview:'Sheet preview',pdf:'Download PDF',print:'Print',sheetTitle:'汉字书写练习 · Character practice',name:'Name: ______________________________',nameClassText:'Name: ______________________  Class: ______',showTitle:'Show sheet title',fillLabel:'Fill the rest of the sheet with empty cells',page:'Page',infoSizeLabel:'Pinyin and translation size',small:'Small',large:'Large',betaNote:'Beta version: errors may occur, and the site is being improved.',createdBy:'Created by',aiNote:'made with ChatGPT and Claude',nameField:'Name field',nameNone:'None',nameOnly:'Name',nameClass:'Name and class',footer:'Practice carefully and keep each character balanced.',ratio:'Per row: {b} black · {g} gray · {e} empty cells ({t} total).',emptyMessage:'Enter at least one Chinese character.'},
+pl:{title:'Generator arkuszy do pisania chińskich znaków',subtitle:'Twórz arkusze do ćwiczenia pisania chińskich znaków.',settings:'Ustawienia arkusza',characters:'Chińskie znaki',charactersHint:'Wpisz znaki lub słowa. Każdy znak otrzyma osobny wiersz ćwiczeń.',grayLabel:'Szare znaki do obrysowywania',blackLabel:'Czarne znaki wzorcowe',blankLabel:'Puste kratki do ćwiczenia',repeatLabel:'Liczba wierszy ćwiczeń',none:'Brak',many:'Dużo',few:'Mało',gridType:'Rodzaj kratki',generate:'Odśwież podgląd',showInfo:'Pokaż pinyin i tłumaczenie nad każdym wierszem',printHint:'Rozmiar znaku automatycznie dopasowuje się do kratki. Arkusz jest przygotowany do druku A4.',preview:'Podgląd arkusza',pdf:'Pobierz PDF',print:'Drukuj',sheetTitle:'汉字书写练习 · Ćwiczenie pisania znaków',name:'Imię: ______________________________',nameClassText:'Imię: ______________________  Klasa: ______',showTitle:'Pokaż tytuł arkusza',fillLabel:'Wypełnij resztę arkusza pustymi kratkami',page:'Strona',infoSizeLabel:'Rozmiar pinyin i tłumaczenia',small:'Małe',large:'Duże',betaNote:'Wersja beta: mogą występować błędy, a strona jest ulepszana.',createdBy:'Stworzone przez',aiNote:'stworzone przy użyciu ChatGPT i Claude',nameField:'Pole na imię',nameNone:'Brak',nameOnly:'Imię',nameClass:'Imię i klasa',footer:'Pisz starannie i zachowuj proporcje każdego znaku.',ratio:'W każdym wierszu: {b} czarne · {g} szare · {e} puste kratki (łącznie {t}).',emptyMessage:'Wpisz przynajmniej jeden chiński znak.'}
 };
 function setLanguage(next){
  lang=next;document.documentElement.lang=next;
@@ -349,74 +383,116 @@ function infoFor(term){
 function addLines(cell,kind){
  ({grid:['lv','lh'],mizi:['ld ld1','ld ld2'],huimi:['lv','lh','ld ld1','ld ld2']})[kind].forEach(c=>{const l=document.createElement('i');l.className='ln '+c;cell.appendChild(l)});
 }
+function mkUnit(term,kind,total,black,gray,showInfo,info){
+ const g=document.createElement('div');g.className='practice-group';
+ if(showInfo&&info){
+  const meta=document.createElement('div');meta.className='row-info';
+  const a=document.createElement('span');a.className='pinyin';a.textContent=info[0]||'—';
+  const b=document.createElement('span');b.className='meaning';b.textContent=info[1];
+  meta.append(a,b);g.appendChild(meta);
+ }
+ const row=document.createElement('div');row.className='practice-row';row.style.setProperty('--cols',total);
+ for(let i=0;i<total;i++){
+  const cell=document.createElement('div');cell.className='cell '+kind;addLines(cell,kind);
+  if(term&&i<black+gray){
+   cell.classList.add(i<black?'black':'gray');
+   const glyph=document.createElement('span');glyph.className='glyph';glyph.textContent=term;
+   glyph.style.fontSize=`calc(70cqw / var(--cols) / ${Math.max(1,[...term].length)})`;cell.appendChild(glyph);
+  }else cell.classList.add('empty');
+  row.appendChild(cell);
+ }
+ g.appendChild(row);return g;
+}
 function render(){
  const terms=getTerms(),gray=+$('gray').value,black=$('black').checked?1:0,blank=+$('blank').value,repeats=+$('repeats').value,kind=$('style').value,total=gray+black+blank,showInfo=$('showInfo').checked;
- ['gray','blank','repeats'].forEach(id=>$(id+'Val').textContent=$(id).value);
+ ['gray','blank','repeats','infoSize'].forEach(id=>$(id+'Val').textContent=$(id).value);
+ $('infoSizeBox').hidden=!showInfo;
+ document.documentElement.style.setProperty('--info',$('infoSize').value);
  $('ratioText').textContent=translations[lang].ratio.replace('{g}',gray).replace('{b}',black).replace('{e}',blank).replace('{t}',total);
- const t=translations[lang],st=$('sheetTitle'),showT=$('showTitle').checked;
+ const t=translations[lang],showT=$('showTitle').checked,gap=9;
  $('titleText').disabled=!showT;$('titleText').placeholder=t.sheetTitle;
- st.hidden=!showT&&nameMode==='none';st.textContent='';
+ const st=document.createElement('div');st.className='sheet-title';
+ st.hidden=!showT&&nameMode==='none';
  if(showT){const b=document.createElement('strong');b.textContent=$('titleText').value.trim()||t.sheetTitle;st.appendChild(b)}
  if(nameMode!=='none'){const n=document.createElement('span');n.className='name-line';n.textContent=nameMode==='name'?t.name:t.nameClassText;st.appendChild(n)}
- const out=$('output');out.innerHTML='';
- terms.forEach(term=>{
-  const group=document.createElement('div');group.className='practice-group';
-  const [pin,meaning]=infoFor(term);
-  for(let r=0;r<repeats;r++){
-   if(showInfo){
-    const meta=document.createElement('div');meta.className='row-info';
-    const pinyinLine=document.createElement('span');pinyinLine.className='pinyin';pinyinLine.textContent=pin||'—';
-    const meaningLine=document.createElement('span');meaningLine.className='meaning';meaningLine.textContent=meaning;
-    meta.append(pinyinLine,meaningLine);
-    group.appendChild(meta);
-   }
-   const row=document.createElement('div');row.className='practice-row';row.style.setProperty('--cols',total);
-   for(let i=0;i<total;i++){
-    const cell=document.createElement('div');cell.className='cell '+kind;
-    addLines(cell,kind);
-    if(i<black){cell.classList.add('black');const glyph=document.createElement('span');glyph.className='glyph';glyph.textContent=term;glyph.style.fontSize=`calc(70cqw / var(--cols) / ${Math.max(1,[...term].length)})`;cell.appendChild(glyph)}
-    else if(i<black+gray){cell.classList.add('gray');const glyph=document.createElement('span');glyph.className='glyph';glyph.textContent=term;glyph.style.fontSize=`calc(70cqw / var(--cols) / ${Math.max(1,[...term].length)})`;cell.appendChild(glyph)}
-    else{cell.classList.add('empty')}
-    row.appendChild(cell);
-   }
-   group.appendChild(row);
-  }
-  out.appendChild(group);
+ const units=[];
+ terms.forEach(term=>{const info=infoFor(term);for(let r=0;r<repeats;r++)units.push(mkUnit(term,kind,total,black,gray,showInfo,info))});
+ const probe=mkUnit('',kind,total,0,0,false,null);
+ const W=Math.min(794,$('pages').clientWidth||794);lastW=W;
+ const mp=$('measure');mp.textContent='';mp.style.width=W+'px';
+ const mrows=document.createElement('div');mrows.className='rows';
+ mp.append(st,mrows);units.forEach(u=>mrows.appendChild(u));mrows.appendChild(probe);
+ const cs=getComputedStyle(mp),full=W*297/210-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
+ const titleH=st.hidden?0:st.offsetHeight+18,hs=units.map(u=>u.offsetHeight),rowH=probe.offsetHeight;
+ const pages=[{list:[],used:0,cap:full-titleH}];
+ units.forEach((u,i)=>{
+  let p=pages[pages.length-1];
+  if(p.used+hs[i]>p.cap&&p.list.length){p={list:[],used:0,cap:full};pages.push(p)}
+  p.list.push(u);p.used+=hs[i]+gap;
  });
-if(terms.length&&$('fill').checked){
-  const paper=$('paper'),cs=getComputedStyle(paper),gap=9;
-  const avail=paper.clientWidth*297/210-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-(st.hidden?0:st.offsetHeight+18);
-  const mk=()=>{const g=document.createElement('div');g.className='practice-group';const r=document.createElement('div');r.className='practice-row';r.style.setProperty('--cols',total);for(let i=0;i<total;i++){const c=document.createElement('div');c.className='cell empty '+kind;addLines(c,kind);r.appendChild(c)}g.appendChild(r);return g};
-  const probe=mk();out.appendChild(probe);const rowH=probe.offsetHeight;out.removeChild(probe);
-  const n=rowH>0?Math.floor((avail-out.offsetHeight)/(rowH+gap)):0;
-  for(let i=0;i<n;i++)out.appendChild(mk());
- }
- if(!terms.length)out.innerHTML='<p style="color:#777">'+translations[lang].emptyMessage+'</p>';
+ if(terms.length&&$('fill').checked&&rowH>0)pages.forEach(p=>{
+  const n=Math.floor((p.cap-p.used+gap)/(rowH+gap));
+  for(let i=0;i<n;i++)p.list.push(mkUnit('',kind,total,0,0,false,null));
+ });
+ const host=$('pages');host.textContent='';
+ pages.forEach((p,i)=>{
+  const pg=document.createElement('div');pg.className='paper page';
+  if(i===0&&!st.hidden)pg.appendChild(st);
+  const rows=document.createElement('div');rows.className='rows';
+  if(terms.length)p.list.forEach(u=>rows.appendChild(u));
+  else rows.innerHTML='<p style="color:#777">'+t.emptyMessage+'</p>';
+  pg.appendChild(rows);host.appendChild(pg);
+ });
+ mp.textContent='';
+ showPage(cur);
+ clearTimeout(thT);thT=setTimeout(buildThumbs,120);
 }
-['chars','gray','black','blank','repeats','style','showInfo','fill','showTitle','titleText'].forEach(id=>$(id).addEventListener('input',render));
+function showPage(i){
+ const pgs=[...$('pages').children];pageCount=pgs.length||1;cur=Math.max(0,Math.min(i,pageCount-1));
+ pgs.forEach((p,k)=>p.classList.toggle('current',k===cur));
+ const th=[...document.querySelectorAll('.thumb')];th.forEach((b,k)=>b.classList.toggle('active',k===cur));
+ $('prevPage').disabled=cur===0;$('nextPage').disabled=cur>=pageCount-1;
+ $('pageLabel').textContent=translations[lang].page+' '+(cur+1)+' / '+pageCount;
+ const a=th[cur],box=$('thumbs');
+ if(a){box.scrollTop=a.offsetTop-(box.clientHeight-a.offsetHeight)/2;box.scrollLeft=a.offsetLeft-(box.clientWidth-a.offsetWidth)/2}
+}
+function buildThumbs(){
+ const box=$('thumbs');box.textContent='';
+ const H=lastW*297/210,k=100/lastW;
+ [...$('pages').children].forEach((p,i)=>{
+  const b=document.createElement('button');b.type='button';b.className='thumb';b.setAttribute('aria-label',translations[lang].page+' '+(i+1));
+  const tin=document.createElement('div');tin.className='tin';tin.style.cssText=`width:${lastW}px;height:${H}px;transform:scale(${k})`;
+  const c=p.cloneNode(true);c.classList.remove('current');c.style.cssText=`width:${lastW}px;height:${H}px;max-width:none`;
+  tin.appendChild(c);const n=document.createElement('b');n.textContent=i+1;
+  b.append(tin,n);b.addEventListener('click',()=>showPage(i));box.appendChild(b);
+ });
+ showPage(cur);
+}
+['chars','gray','black','blank','repeats','style','showInfo','infoSize','fill','showTitle','titleText'].forEach(id=>$(id).addEventListener('input',render));
 document.querySelectorAll('.grid-choice').forEach(button=>button.addEventListener('click',()=>{ $('style').value=button.dataset.style; document.querySelectorAll('.grid-choice').forEach(item=>{const active=item===button;item.classList.toggle('active',active);item.setAttribute('aria-pressed',String(active));});render(); }));
 document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>{nameMode=b.dataset.name;document.querySelectorAll('.seg button').forEach(x=>x.classList.toggle('active',x===b));render()}));
 $('print').addEventListener('click',()=>window.print());
+$('prevPage').addEventListener('click',()=>showPage(cur-1));
+$('nextPage').addEventListener('click',()=>showPage(cur+1));
 const loadScript=src=>new Promise((ok,fail)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=fail;document.head.appendChild(s)});
 $('pdf').addEventListener('click',async()=>{
- const btn=$('pdf');btn.classList.add('busy');
+ const btn=$('pdf'),host=$('pages');btn.classList.add('busy');
  try{
   if(!window.html2canvas)await loadScript('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
   if(!window.jspdf)await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
-  const paper=$('paper');
-  paper.querySelectorAll('.cell,.glyph').forEach(e=>e.style.fontSize=getComputedStyle(e).fontSize);
-  const canvas=await html2canvas(paper,{scale:2.5,backgroundColor:'#fff'});
-  render();
-  const pdf=new jspdf.jsPDF({unit:'mm',format:'a4'}),pageH=Math.floor(canvas.width*297/210);
-  for(let y=0,n=0;y<canvas.height;y+=pageH,n++){
-   const part=document.createElement('canvas');part.width=canvas.width;part.height=pageH;
-   const ctx=part.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,part.width,pageH);ctx.drawImage(canvas,0,y,canvas.width,Math.min(pageH,canvas.height-y),0,0,canvas.width,Math.min(pageH,canvas.height-y));
-   if(n)pdf.addPage();
-   pdf.addImage(part.toDataURL('image/jpeg',.95),'JPEG',0,0,210,297);
+  host.classList.add('capturing');
+  const pgs=[...host.children];
+  pgs.forEach(p=>p.querySelectorAll('.cell,.glyph,.row-info').forEach(e=>e.style.fontSize=getComputedStyle(e).fontSize));
+  const pdf=new jspdf.jsPDF({unit:'mm',format:'a4'});
+  for(let i=0;i<pgs.length;i++){
+   const canvas=await html2canvas(pgs[i],{scale:2.5,backgroundColor:'#fff'});
+   if(i)pdf.addPage();
+   pdf.addImage(canvas.toDataURL('image/jpeg',.95),'JPEG',0,0,210,297);
   }
+  host.classList.remove('capturing');render();
   const custom=$('showTitle').checked?$('titleText').value.trim().replace(/[\\/:*?"<>|\u0000-\u001f]+/g,' ').replace(/\s+/g,' ').trim().slice(0,80):'';
   pdf.save((custom||'character-practice')+'.pdf');
- }catch(e){render();window.print()}
+ }catch(e){host.classList.remove('capturing');render();window.print()}
  btn.classList.remove('busy');
 });
 render();
