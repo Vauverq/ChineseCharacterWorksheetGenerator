@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#05070f">
+<title>Chinese Character Writing Sheet Generator</title>
+<style>
+:root{--ink:#eef2ff;--muted:#a9b4cf;--accent:#8fa2ff;--accent2:#6ee7f9;--paper:#fff;--mx:50%;--my:30%;--glass:linear-gradient(145deg,#ffffff1c,#ffffff08);--edge:#ffffff26}
+*{box-sizing:border-box}
+html{background:#05070f}
+body{margin:0;color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+.bg{position:fixed;inset:0;z-index:-2;overflow:hidden;background:radial-gradient(ellipse at 50% -10%,#141c3a,#05070f 70%)}
+.bg i{position:absolute;width:60vmax;height:60vmax;border-radius:50%;opacity:.55;will-change:transform;animation:drift 26s ease-in-out infinite alternate}
+.bg i:nth-child(1){left:-18vmax;top:-20vmax;background:radial-gradient(circle,#5b6cff99,transparent 65%)}
+.bg i:nth-child(2){right:-22vmax;top:8vmax;background:radial-gradient(circle,#19c3d68c,transparent 65%);animation-duration:32s;animation-delay:-8s}
+.bg i:nth-child(3){left:20vw;bottom:-32vmax;background:radial-gradient(circle,#b45cff73,transparent 65%);animation-duration:38s;animation-delay:-15s}
+@keyframes drift{to{transform:translate3d(8vmax,6vmax,0) scale(1.15)}}
+.bg:after{content:"";position:absolute;inset:0;background:radial-gradient(circle 420px at var(--mx) var(--my),#8fa2ff1f,transparent 70%)}
+.ring{position:fixed;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;border:2px solid var(--accent2);pointer-events:none;z-index:49;animation:ring .7s cubic-bezier(.2,.7,.2,1) forwards}
+@keyframes ring{to{transform:scale(11);opacity:0;border-width:.4px}}
+header{padding:34px 20px 22px;text-align:center;position:relative;animation:rise .8s both}
+h1{font-size:clamp(25px,4.4vw,40px);margin:0 0 8px;letter-spacing:-.02em;font-weight:800;background:linear-gradient(110deg,#fff 20%,#b9c4ff 45%,#7ff0ff 70%,#fff);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 7s linear infinite}
+@keyframes shine{to{background-position:-220% 0}}
+header p{margin:0;color:var(--muted)}
+.language{position:absolute;right:22px;top:22px;display:flex;gap:7px}
+.glass{position:relative;background:var(--glass);border:1px solid var(--edge);backdrop-filter:blur(26px) saturate(1.9) brightness(1.05);-webkit-backdrop-filter:blur(26px) saturate(1.9) brightness(1.05);box-shadow:0 24px 60px #0007,inset 0 1px 0 #ffffff40,inset 0 -1px 0 #ffffff10,inset 0 0 24px #ffffff08;overflow:hidden}
+.glass:before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle 260px at var(--px,50%) var(--py,0%),#ffffff26,transparent 70%);opacity:0;transition:opacity .35s}
+.glass:hover:before{opacity:1}
+.glass>*{position:relative}
+main{max-width:1560px;margin:0 auto;padding:0 18px 40px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:22px;align-items:start}
+[hidden]{display:none!important}
+.settings{display:grid;grid-template-columns:300px 320px;gap:22px;align-items:start}
+.panel>label:first-child{margin-top:0}
+.panel{border-radius:26px;padding:20px;animation:rise .8s .1s both}
+.preview-wrap{min-width:0;animation:rise .8s .22s both}
+@keyframes rise{from{opacity:0;transform:translate3d(0,22px,0)}}
+.panel h2{font-size:17px;margin:0 0 14px}
+label{display:block;font-weight:650;font-size:13px;margin:13px 0 6px}
+textarea,select,input[type=text]{width:100%;border:1px solid #ffffff2e;border-radius:14px;padding:11px 13px;font:inherit;background:#0a1226a6;color:#f1f5ff;transition:border-color .2s,box-shadow .2s}
+textarea{min-height:108px;resize:vertical}
+textarea:focus{outline:0;border-color:var(--accent);box-shadow:0 0 0 3px #8fa2ff33,0 0 24px #8fa2ff30}
+.hint{color:var(--muted);font-size:12px;margin-top:6px}
+.setting-option{margin-top:12px;padding:10px 12px;border:1px solid #ffffff1c;border-radius:16px;background:#ffffff0a;transition:background .25s,border-color .25s,transform .25s}
+.setting-option:hover{background:#ffffff12;border-color:#ffffff30;transform:translateY(-1px)}
+.setting-option .check-option{margin:0;padding:0;border:0;background:transparent;display:flex;align-items:center;gap:10px}
+.setting-option .slider-head{margin-bottom:5px}
+.setting-option .slider-head label{margin:0}
+.setting-visual{margin:0 0 0 10px;min-height:31px;display:flex;align-items:center;gap:5px;color:#dce5f8;flex-shrink:0}
+.mini-cell{width:30px;height:30px;display:flex;align-items:center;justify-content:center;border:1px solid #aeb7c6;border-radius:5px;background:#fff;color:#171717;font:20px/1 "Noto Sans CJK SC","Microsoft YaHei",sans-serif;position:relative;box-shadow:0 2px 8px #0005}
+.mini-cell:before,.mini-cell:after{content:"";position:absolute;pointer-events:none}
+.mini-cell:before{left:50%;top:0;height:100%;border-left:1px dashed #d1d5dc}
+.mini-cell:after{top:50%;left:0;width:100%;border-top:1px dashed #d1d5dc}
+.mini-cell.gray-char{color:#b9bec7}.mini-cell.empty-char{color:transparent}
+.repeat-visual{justify-content:center;min-width:42px}.repeat-visual svg{display:block;width:42px;height:28px;overflow:visible}.repeat-visual rect{fill:#fff;fill-opacity:.08;stroke:#dce5f8;stroke-width:1.25}
+.slider-head{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;font-weight:650;margin-bottom:3px}
+.slider-head .setting-visual{margin-left:auto}
+.value{font-variant-numeric:tabular-nums;color:#fff;background:linear-gradient(135deg,#5b6cff,#3d9bd6);border-radius:9px;padding:2px 9px;min-width:32px;text-align:center;box-shadow:0 2px 12px #5b6cff66;transition:transform .2s}
+.value.pop{transform:scale(1.25)}
+.range-ends{display:flex;justify-content:space-between;color:#8a95b0;font-size:11px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;margin:12px 0 5px;border-radius:9px;background:linear-gradient(90deg,var(--accent) var(--fill,50%),#ffffff1f var(--fill,50%));cursor:pointer;outline:0}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#cfd7ff);box-shadow:0 0 0 4px #8fa2ff33,0 3px 10px #0008;transition:transform .15s,box-shadow .15s}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border:0;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#cfd7ff);box-shadow:0 0 0 4px #8fa2ff33,0 3px 10px #0008}
+input[type=range]:hover::-webkit-slider-thumb{transform:scale(1.15)}
+input[type=range]:active::-webkit-slider-thumb{transform:scale(1.3);box-shadow:0 0 0 8px #8fa2ff40,0 3px 14px #0008}
+.check-option{cursor:pointer;font-size:13px;font-weight:600}
+.check-option input{-webkit-appearance:none;appearance:none;width:38px;height:22px;border-radius:99px;background:#ffffff26;position:relative;flex:none;cursor:pointer;transition:background .25s,box-shadow .25s;margin:0}
+.check-option input:before{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 2px 6px #0006;transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
+.check-option input:checked{background:linear-gradient(135deg,#5b6cff,#2fb8d8);box-shadow:0 0 16px #5b6cff77}
+.check-option input:checked:before{transform:translateX(16px)}
+.ratio{margin-top:16px;padding:11px 13px;border-radius:14px;background:#ffffff0d;border:1px solid #ffffff18;font-size:12px;color:#c3cde0}
+.grid-options{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:7px}
+.grid-choice{display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px 4px;text-align:center;border:1px solid #ffffff2a;background:#ffffff0d;color:var(--ink);border-radius:16px;font-size:12px;font-weight:700;transition:transform .2s,background .2s,border-color .2s,box-shadow .25s}
+.grid-choice:hover{transform:translateY(-3px);background:#ffffff1a}
+.grid-choice.active{border-color:var(--accent);background:#8fa2ff2e;box-shadow:0 0 0 2px #8fa2ff30,0 8px 26px #5b6cff40}
+.grid-sample{width:50px;height:50px;position:relative;display:block;border:1px solid #aeb7c6;border-radius:6px;background-color:#fff}
+.grid-sample.tianzi{background-image:linear-gradient(90deg,transparent calc(50% - .75px),#aeb7c6 calc(50% - .75px),#aeb7c6 calc(50% + .75px),transparent calc(50% + .75px)),linear-gradient(0deg,transparent calc(50% - .75px),#aeb7c6 calc(50% - .75px),#aeb7c6 calc(50% + .75px),transparent calc(50% + .75px))}
+.grid-sample.mizi{background-image:linear-gradient(45deg,transparent calc(50% - .5px),#aeb7c6 50%,transparent calc(50% + .5px)),linear-gradient(-45deg,transparent calc(50% - .5px),#aeb7c6 50%,transparent calc(50% + .5px))}
+.grid-sample.huimi{background-image:linear-gradient(45deg,transparent calc(50% - .5px),#aeb7c6 50%,transparent calc(50% + .5px)),linear-gradient(-45deg,transparent calc(50% - .5px),#aeb7c6 50%,transparent calc(50% + .5px)),linear-gradient(90deg,transparent calc(50% - .75px),#aeb7c6 calc(50% - .75px),#aeb7c6 calc(50% + .75px),transparent calc(50% + .75px)),linear-gradient(0deg,transparent calc(50% - .75px),#aeb7c6 calc(50% - .75px),#aeb7c6 calc(50% + .75px),transparent calc(50% + .75px))}
+button{position:relative;overflow:hidden;border:1px solid #ffffff2e;border-radius:14px;padding:10px 15px;font:650 14px system-ui;color:var(--ink);cursor:pointer;background:linear-gradient(145deg,#ffffff24,#ffffff0c);box-shadow:inset 0 1px 0 #ffffff40,0 6px 18px #0004;transition:transform .2s cubic-bezier(.3,1.5,.5,1),box-shadow .25s,background .25s,border-color .25s;-webkit-tap-highlight-color:transparent}
+button:hover{transform:translateY(-2px);border-color:#ffffff55;box-shadow:inset 0 1px 0 #ffffff55,0 10px 26px #0005,0 0 22px #8fa2ff2e}
+button:active{transform:scale(.95)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
+.language button{display:flex;align-items:center;gap:7px;padding:8px 11px;font-size:12px;border-radius:12px}
+.language button.active{border-color:var(--accent);background:linear-gradient(145deg,#8fa2ff55,#5b6cff30);box-shadow:0 0 0 2px #8fa2ff2e,0 6px 20px #5b6cff55}
+.flag{width:25px;height:16px;display:block;border:1px solid #8994a8;border-radius:3px;flex:none}
+.actions{display:flex;gap:9px;flex-wrap:wrap}.actions button{display:inline-flex;align-items:center;gap:8px}.actions svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.busy{opacity:.55;pointer-events:none}
+.rip{position:absolute;border-radius:50%;background:#ffffff59;transform:scale(0);pointer-events:none;animation:rip .6s ease-out forwards}
+@keyframes rip{to{transform:scale(1);opacity:0}}
+.preview-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 2px 12px;padding:10px 12px 10px 18px;border-radius:20px}
+.preview-top h2{font-size:17px;margin:0}
+.paper{background:var(--paper);color:#171717;container-type:inline-size;width:100%;max-width:794px;aspect-ratio:210/297;margin:0 auto;padding:34px 34px 40px;border-radius:10px;box-shadow:0 30px 80px #000a,0 0 0 1px #ffffff30,0 0 70px #5b6cff30}
+.sheet-title[hidden]{display:none}
+.sheet-title{flex-wrap:wrap;display:flex;justify-content:space-between;gap:15px;align-items:end;border-bottom:1px solid #dfe3e8;padding-bottom:12px;margin-bottom:18px}
+.sheet-title strong{font-size:19px}.name-line{margin-left:auto}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:9px}.seg button{padding:8px 4px;font-size:12px;border-radius:12px}.seg button.active{border-color:var(--accent);background:linear-gradient(145deg,#8fa2ff55,#5b6cff30);box-shadow:0 0 0 2px #8fa2ff2e,0 6px 20px #5b6cff55}
+input[type=text]{margin-top:10px}input[type=text]:focus{outline:0;border-color:var(--accent);box-shadow:0 0 0 3px #8fa2ff33}input[type=text]:disabled{opacity:.4}
+.name-line{font-size:12px;color:#777;white-space:nowrap}
+.rows{display:flex;flex-direction:column;gap:9px}
+.practice-group{display:flex;flex-direction:column;gap:4px}
+.row-info{display:flex;align-items:baseline;flex-wrap:wrap;column-gap:9px;font:12px/1.4 system-ui,sans-serif;color:#667085;padding:0 2px 1px}
+.row-info .pinyin{font-weight:750;color:#344054}
+.practice-row{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:5px}
+.cell{aspect-ratio:1;position:relative;isolation:isolate;display:flex;align-items:center;justify-content:center;border:1px solid #9da5b1;color:#c5c9d0;font-family:"Noto Sans CJK SC","Microsoft YaHei","SimSun",sans-serif;font-size:calc(70cqw / var(--cols));line-height:1;min-width:0;overflow:hidden;transition:background-color .2s,box-shadow .2s}
+.cell.empty:hover{background-color:#eef1ff;box-shadow:inset 0 0 0 1px #8fa2ff}
+.cell .ln{position:absolute;pointer-events:none;border:0 dashed #d1d5dc;z-index:0}
+.cell .lv{left:50%;top:0;height:100%;border-left-width:1px}
+.cell .lh{top:50%;left:0;width:100%;border-top-width:1px}
+.cell .ld{top:50%;left:-20.7%;width:141.4%;border-top-width:1px}
+.cell .ld1{transform:rotate(45deg)}.cell .ld2{transform:rotate(-45deg)}
+.cell .glyph{position:relative;z-index:2;display:block;line-height:1}
+.cell.gray{color:#b9bec7}.cell.black{color:#171717}.empty{color:transparent}
+.how,.back{display:inline-flex;align-items:center;gap:9px;padding:10px 18px}
+.how{margin-top:16px}
+.how svg,.back svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+html[lang=en] [data-l=pl],html[lang=pl] [data-l=en]{display:none}
+.guide{max-width:960px;margin:0 auto;padding:0 18px 40px;display:flex;flex-direction:column;gap:18px;animation:rise .6s both}
+.gcard{border-radius:26px;padding:22px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:center}
+.gcard.solo{grid-template-columns:1fr}
+.gcard h3{margin:0 0 8px;font-size:18px;display:flex;align-items:center;gap:11px}
+.gcard p{margin:0;color:var(--muted)}
+.gnum{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:14px;background:linear-gradient(135deg,#5b6cff,#2fb8d8);box-shadow:0 4px 16px #5b6cff66}
+.demo{container-type:inline-size;background:#fff;color:#171717;border-radius:12px;padding:14px;box-shadow:0 14px 40px #0006,0 0 0 1px #ffffff30}
+.cap{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:5px;margin-top:8px;text-align:center;font-size:11px;font-weight:650;color:#667085}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:12px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend .mini-cell{width:22px;height:22px;font-size:14px}
+.mock{font:20px/1.5 "Noto Sans CJK SC","Microsoft YaHei",sans-serif;background:#0a1226a6;border:1px solid #ffffff2e;border-radius:14px;padding:10px 14px;color:#f1f5ff}
+.demo .sheet-title{margin-bottom:0;border:0;padding:0}
+@media(max-width:700px){.gcard{grid-template-columns:1fr}}
+footer{text-align:center;padding:10px 18px 34px;color:var(--muted);font-size:12px;animation:rise .8s .3s both}
+footer p{margin:0 0 8px}
+.beta{display:inline-block;padding:6px 14px;border-radius:99px;border:1px solid #ffffff1f;background:#ffffff0d}
+.credits{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:4px 14px;font-size:13px}
+.credits strong{color:#fff}
+.ai{opacity:.25;font-size:11px}
+.tt{display:inline-flex;align-items:center;gap:9px;padding:10px 20px;font-weight:650;border-radius:99px;border:1px solid #ffffff1f;background:#ffffff0d;color:var(--muted);text-decoration:none;font-size:15px;transition:transform .2s,color .2s,box-shadow .2s}
+.tt:hover{color:#fff;transform:translateY(-2px);box-shadow:0 0 18px #25f4ee55,0 0 18px #fe2c5555}
+.tt svg{width:20px;height:20px;fill:currentColor}
+.tt.top{position:absolute;left:22px;top:22px;padding:8px 15px;font-size:14px}
+.tt.top svg{width:18px;height:18px}
+@media(max-width:1399px){main{grid-template-columns:1fr}.settings{grid-template-columns:1fr 1fr}}
+@media(max-width:900px){.paper{padding:22px}}
+@media(max-width:760px){.settings{grid-template-columns:1fr}}
+@media(max-width:520px){.tt.top{position:static;display:flex;width:max-content;margin:0 auto 12px}.language{position:static;justify-content:center;margin:0 auto 12px}header{padding-top:14px}.preview-top{align-items:flex-start;flex-direction:column}.paper{padding:14px}.sheet-title strong{font-size:15px}.name-line{font-size:10px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+@media print{
+ @page{size:A4;margin:0}
+ html,body{background:#fff;color:#111}
+ .bg,.ring,footer,header,.guide,.controls,.preview-top{display:none!important}
+ main{display:block;padding:0;margin:0;max-width:none}
+ .preview-wrap{width:210mm;animation:none}
+ .paper{width:210mm;min-height:297mm;margin:0;padding:12mm 12mm 10mm;box-shadow:none;border-radius:0}
+ .rows{gap:2.2mm}
+ .practice-row{gap:1.5mm}
+ .cell{border-color:#929292}
+ .cell .ln{border-color:#bdbdbd}
+ .row-info{color:#555;font-size:9pt}
+}
+</style>
+</head>
+<body>
+<div class="bg fx" aria-hidden="true"><i></i><i></i><i></i></div>
+<header>
+<a class="tt top" href="https://www.tiktok.com/@xvq.live" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg><span>@xvq.live</span></a>
+<div class="language" aria-label="Language">
+<button id="enBtn" class="active" type="button" aria-label="English" title="English">
+<svg class="flag" viewBox="0 0 60 36" aria-hidden="true"><rect width="60" height="36" fill="#244477"></rect><path d="M0 0L60 36M60 0L0 36" stroke="#fff" stroke-width="9"></path><path d="M0 0L60 36M60 0L0 36" stroke="#c8102e" stroke-width="4"></path><path d="M30 0V36M0 18H60" stroke="#fff" stroke-width="13"></path><path d="M30 0V36M0 18H60" stroke="#c8102e" stroke-width="7"></path></svg><span>EN</span></button>
+<button id="plBtn" type="button" aria-label="Polski" title="Polski">
+<svg class="flag" viewBox="0 0 60 36" aria-hidden="true"><rect width="60" height="18" fill="#fff"></rect><rect y="18" width="60" height="18" fill="#dc143c"></rect></svg><span>PL</span></button>
+</div>
+<h1 data-i18n="title">Chinese Character Writing Sheet Generator</h1>
+<p data-i18n="subtitle">Create printable practice sheets for Chinese characters.</p>
+<button type="button" id="howBtn" class="how"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.4 2.3c-.7.3-1 .9-1 1.6M12 17h.01"/></svg><span data-l="en">How to use the generator</span><span data-l="pl">Jak używać generatora</span></button>
+</header>
+<main>
+<div class="settings">
+<section class="panel glass controls">
+<label for="chars" data-i18n="characters">Chinese characters</label>
+<textarea id="chars" placeholder="e.g. 你好
+中国
+学习">你好
+中国
+学习</textarea>
+<div class="hint" data-i18n="charactersHint">Enter characters or words. Each character gets its own practice row.</div>
+
+<div class="setting-option">
+<label class="check-option" for="showTitle"><input id="showTitle" type="checkbox" checked> <span data-i18n="showTitle">Show sheet title</span></label>
+<input id="titleText" type="text" maxlength="80" autocomplete="off">
+</div>
+<div class="setting-option">
+<label data-i18n="nameField" style="margin-top:0">Name field</label>
+<div class="seg" role="group">
+<button type="button" class="active" data-name="none" data-i18n="nameNone">None</button>
+<button type="button" data-name="name" data-i18n="nameOnly">Name</button>
+<button type="button" data-name="class" data-i18n="nameClass">Name and class</button>
+</div>
+</div>
+</section>
+<section class="panel glass controls">
+<div class="setting-option">
+<label class="check-option" for="showInfo"><input id="showInfo" type="checkbox"> <span data-i18n="showInfo">Show pinyin and translation above each row</span></label>
+</div>
+<div class="setting-option">
+<label class="check-option" for="black"><input id="black" type="checkbox" checked> <span data-i18n="blackLabel">Black model characters</span><span class="setting-visual cell-visual" aria-hidden="true"><span class="mini-cell">你</span></span></label>
+</div>
+<div class="setting-option">
+<label class="check-option" for="fill"><input id="fill" type="checkbox"> <span data-i18n="fillLabel">Fill the rest of the sheet with empty cells</span></label>
+</div>
+<div class="slider-block setting-option">
+<div class="slider-head"><label for="gray" data-i18n="grayLabel">Gray tracing characters</label><div class="setting-visual cell-visual" aria-hidden="true"><span class="mini-cell gray-char">你</span></div><span class="value" id="grayVal">3</span></div>
+<input id="gray" type="range" min="0" max="8" value="3">
+<div class="range-ends"><span data-i18n="none">None</span><span data-i18n="many">Many</span></div>
+</div>
+<div class="slider-block setting-option">
+<div class="slider-head"><label for="blank" data-i18n="blankLabel">Empty practice cells</label><div class="setting-visual cell-visual" aria-hidden="true"><span class="mini-cell empty-char"></span></div><span class="value" id="blankVal">6</span></div>
+<input id="blank" type="range" min="1" max="12" value="6">
+<div class="range-ends"><span data-i18n="few">Few</span><span data-i18n="many">Many</span></div>
+</div>
+<div class="slider-block setting-option">
+<div class="slider-head"><label for="repeats" data-i18n="repeatLabel">Number of practice rows</label><div class="setting-visual repeat-visual" aria-hidden="true"><svg viewBox="0 0 42 28" role="img"><rect x="1" y="1" width="12" height="12" rx="1"/><rect x="15" y="1" width="12" height="12" rx="1"/><rect x="29" y="1" width="12" height="12" rx="1"/><rect x="1" y="15" width="12" height="12" rx="1"/><rect x="15" y="15" width="12" height="12" rx="1"/><rect x="29" y="15" width="12" height="12" rx="1"/></svg></div><span class="value" id="repeatsVal">1</span></div>
+<input id="repeats" type="range" min="1" max="6" value="1">
+<div class="range-ends"><span>1</span><span>6</span></div>
+</div>
+<div class="ratio" id="ratioText" aria-live="polite">Per row: 1 black · 3 gray · 6 empty cells (10 total).</div>
+
+<label data-i18n="gridType">Grid type</label>
+<div class="grid-options" role="group" aria-label="Grid type">
+ <button type="button" class="grid-choice active" data-style="grid" aria-label="Plus" aria-pressed="true"><span class="grid-sample tianzi" aria-hidden="true"></span></button>
+ <button type="button" class="grid-choice" data-style="mizi" aria-label="X" aria-pressed="false"><span class="grid-sample mizi" aria-hidden="true"></span></button>
+ <button type="button" class="grid-choice" data-style="huimi" aria-label="Plus and X" aria-pressed="false"><span class="grid-sample huimi" aria-hidden="true"></span></button>
+</div>
+<select id="style" aria-hidden="true" tabindex="-1" style="display:none"><option value="grid"></option><option value="mizi"></option><option value="huimi"></option></select>
+<p class="hint" data-i18n="printHint">Character size automatically fits each cell. The sheet is formatted for A4 printing.</p>
+</section>
+</div>
+<section class="preview-wrap">
+<div class="preview-top glass">
+<h2 data-i18n="preview">Sheet preview</h2>
+<div class="actions">
+<button class="secondary" id="pdf" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg><span data-i18n="pdf">Download PDF</span></button>
+<button class="secondary" id="print" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V4h10v5M7 17H5a1 1 0 0 1-1-1v-5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v5a1 1 0 0 1-1 1h-2M7 14h10v6H7z"/></svg><span data-i18n="print">Print</span></button>
+</div>
+</div>
+<div class="paper" id="paper">
+<div class="sheet-title" id="sheetTitle"></div>
+<div class="rows" id="output"></div>
+</div>
+</section>
+</main>
+<section id="guide" class="guide" hidden>
+<div><button type="button" class="back" data-back><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><span data-l="en">Back to the generator</span><span data-l="pl">Wróć do generatora</span></button></div>
+<article class="glass gcard"><div><h3><span class="gnum">1</span><span data-l="en">Enter characters</span><span data-l="pl">Wpisz znaki</span></h3><p data-l="en">Type Chinese characters or words in the first box, one per line or separated by spaces or commas. Known words stay together in one row (你好), anything else is split into single characters. Duplicates are removed.</p><p data-l="pl">Wpisz chińskie znaki lub słowa w pierwszym polu: po jednym w wierszu albo oddzielone spacją lub przecinkiem. Znane słowa zostają razem w jednym rzędzie (你好), pozostałe są dzielone na pojedyncze znaki. Powtórzenia są usuwane.</p></div><div><div class="mock">你好<br>中国<br>学习</div></div></article>
+<article class="glass gcard"><div><h3><span class="gnum">2</span><span data-l="en">Title and name field</span><span data-l="pl">Tytuł i pole na imię</span></h3><p data-l="en">Switch the title on or off and type your own. It also becomes the file name of the downloaded PDF. The name field can be hidden, show a name line, or a name and class line.</p><p data-l="pl">Włącz lub wyłącz tytuł i wpisz własny. Stanie się też nazwą pobranego pliku PDF. Pole na imię można ukryć, pokazać samo imię albo imię i klasę.</p></div><div><div class="demo"><div class="sheet-title"><strong>汉字书写练习</strong><span class="name-line">Name: ____________  Class: ______</span></div></div></div></article>
+<article class="glass gcard"><div><h3><span class="gnum">3</span><span data-l="en">Build a practice row</span><span data-l="pl">Zbuduj wiersz ćwiczeń</span></h3><p data-l="en">Every row has a black model character, gray characters to trace and empty cells for free writing. Use the checkbox and the sliders to set how many of each there are and how many rows each character gets. The summary under the sliders shows the totals.</p><p data-l="pl">Każdy wiersz ma czarny znak wzorcowy, szare znaki do obrysowania i puste kratki do pisania. Pole wyboru i suwaki ustawiają, ile jest czego i ile wierszy dostaje każdy znak. Podsumowanie pod suwakami pokazuje sumy.</p></div><div><div class="demo" data-demo="row"></div><div class="legend"><span><span class="mini-cell">你</span><span data-l="en">black model</span><span data-l="pl">czarny wzór</span></span><span><span class="mini-cell gray-char">你</span><span data-l="en">gray tracing</span><span data-l="pl">szary do obrysowania</span></span><span><span class="mini-cell empty-char"></span><span data-l="en">empty</span><span data-l="pl">pusta</span></span></div></div></article>
+<article class="glass gcard"><div><h3><span class="gnum">4</span><span data-l="en">Pick a grid</span><span data-l="pl">Wybierz kratkę</span></h3><p data-l="en">There are three grid styles: a plus, an X, or a plus and an X laid over each other.</p><p data-l="pl">Są trzy rodzaje kratek: sam plus, sam X albo plus i X nałożone na siebie.</p></div><div><div class="demo" data-demo="grids"></div></div></article>
+<article class="glass gcard"><div><h3><span class="gnum">5</span><span data-l="en">Extra options</span><span data-l="pl">Dodatkowe opcje</span></h3><p data-l="en">Pinyin and translation shows the reading and meaning above each row. Fill the rest of the sheet adds empty rows with the chosen grid until the A4 page is full. It is off by default.</p><p data-l="pl">Pinyin i tłumaczenie pokazuje wymowę i znaczenie nad każdym wierszem. Wypełnienie reszty arkusza dodaje puste wiersze z wybraną kratką, aż strona A4 będzie pełna. Domyślnie jest wyłączone.</p></div><div><div class="demo"><div class="row-info"><span class="pinyin">nǐ hǎo</span><span class="meaning">hello</span></div><div class="practice-row" data-demo="info" style="margin-top:6px"></div></div></div></article>
+<article class="glass gcard solo"><div><h3><span class="gnum">6</span><span data-l="en">Print or save</span><span data-l="pl">Drukuj lub zapisz</span></h3><p data-l="en">Download PDF saves the sheet as a PDF named after your title. Print opens the print dialog: choose A4 and no margins. The EN and PL buttons at the top switch the language.</p><p data-l="pl">Pobierz PDF zapisuje arkusz jako plik PDF nazwany tak jak Twój tytuł. Drukuj otwiera okno drukowania: wybierz A4 i brak marginesów. Przyciski EN i PL na górze zmieniają język.</p></div></article>
+<div><button type="button" class="back" data-back><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><span data-l="en">Back to the generator</span><span data-l="pl">Wróć do generatora</span></button></div>
+</section>
+<footer>
+<p class="beta" data-i18n="betaNote">Beta version: errors may occur, and the site is being improved.</p>
+<p class="credits"><span><span data-i18n="createdBy">Created by</span> <strong>Vauverq</strong></span><span class="ai" data-i18n="aiNote">made with ChatGPT and Claude</span></p>
+<a class="tt" href="https://www.tiktok.com/@xvq.live" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg><span>@xvq.live</span></a>
+</footer>
+<script src="https://cdn.jsdelivr.net/npm/pinyin-pro@3.26.0/dist/index.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+let lang='en',nameMode='none';
+const translations={
+en:{title:'Chinese Character Writing Sheet Generator',subtitle:'Create printable practice sheets for Chinese characters.',settings:'Sheet settings',characters:'Chinese characters',charactersHint:'Enter characters or words. Each character gets its own practice row.',grayLabel:'Gray tracing characters',blackLabel:'Black model characters',blankLabel:'Empty practice cells',repeatLabel:'Number of practice rows',none:'None',many:'Many',few:'Few',gridType:'Grid type',generate:'Update preview',showInfo:'Show pinyin and translation above each row',printHint:'Character size automatically fits each cell. The sheet is formatted for A4 printing.',preview:'Sheet preview',pdf:'Download PDF',print:'Print',sheetTitle:'汉字书写练习 · Character practice',name:'Name: ______________________________',nameClassText:'Name: ______________________  Class: ______',showTitle:'Show sheet title',fillLabel:'Fill the rest of the sheet with empty cells',betaNote:'Beta version: errors may occur, and the site is being improved.',createdBy:'Created by',aiNote:'made with ChatGPT and Claude',nameField:'Name field',nameNone:'None',nameOnly:'Name',nameClass:'Name and class',footer:'Practice carefully and keep each character balanced.',ratio:'Per row: {b} black · {g} gray · {e} empty cells ({t} total).',emptyMessage:'Enter at least one Chinese character.'},
+pl:{title:'Generator arkuszy do pisania chińskich znaków',subtitle:'Twórz arkusze do ćwiczenia pisania chińskich znaków.',settings:'Ustawienia arkusza',characters:'Chińskie znaki',charactersHint:'Wpisz znaki lub słowa. Każdy znak otrzyma osobny wiersz ćwiczeń.',grayLabel:'Szare znaki do obrysowywania',blackLabel:'Czarne znaki wzorcowe',blankLabel:'Puste kratki do ćwiczenia',repeatLabel:'Liczba wierszy ćwiczeń',none:'Brak',many:'Dużo',few:'Mało',gridType:'Rodzaj kratki',generate:'Odśwież podgląd',showInfo:'Pokaż pinyin i tłumaczenie nad każdym wierszem',printHint:'Rozmiar znaku automatycznie dopasowuje się do kratki. Arkusz jest przygotowany do druku A4.',preview:'Podgląd arkusza',pdf:'Pobierz PDF',print:'Drukuj',sheetTitle:'汉字书写练习 · Ćwiczenie pisania znaków',name:'Imię: ______________________________',nameClassText:'Imię: ______________________  Klasa: ______',showTitle:'Pokaż tytuł arkusza',fillLabel:'Wypełnij resztę arkusza pustymi kratkami',betaNote:'Wersja beta: mogą występować błędy, a strona jest ulepszana.',createdBy:'Stworzone przez',aiNote:'stworzone przy użyciu ChatGPT i Claude',nameField:'Pole na imię',nameNone:'Brak',nameOnly:'Imię',nameClass:'Imię i klasa',footer:'Pisz starannie i zachowuj proporcje każdego znaku.',ratio:'W każdym wierszu: {b} czarne · {g} szare · {e} puste kratki (łącznie {t}).',emptyMessage:'Wpisz przynajmniej jeden chiński znak.'}
+};
+function setLanguage(next){
+ lang=next;document.documentElement.lang=next;
+ $('enBtn').classList.toggle('active',next==='en');$('plBtn').classList.toggle('active',next==='pl');
+ document.querySelectorAll('[data-i18n]').forEach(el=>{const key=el.dataset.i18n;el.textContent=translations[lang][key]});
+ $('chars').placeholder=next==='en'?'e.g. 你好\\n中国\\n学习':'Np. 你好\\n中国\\n学习';
+ render();
+}
+$('enBtn').addEventListener('click',()=>setLanguage('en'));
+$('plBtn').addEventListener('click',()=>setLanguage('pl'));
+const glossary={
+'你':['nǐ','you','ty'],'好':['hǎo','good; well','dobry; dobrze'],'你好':['nǐ hǎo','hello','cześć; dzień dobry'],
+'我':['wǒ','I; me','ja; mnie'],'你们':['nǐ men','you (plural)','wy; was'],'我们':['wǒ men','we; us','my; nas'],
+'他':['tā','he; him','on; jego'],'她':['tā','she; her','ona; jej'],'是':['shì','to be','być'],
+'不':['bù','not; no','nie'],'吗':['ma','question particle','partykuła pytająca'],'呢':['ne','question particle','partykuła pytająca'],
+'有':['yǒu','to have; there is','mieć; być (istnieć)'],'在':['zài','at; in; to be located','w; na; znajdować się'],
+'这':['zhè','this','ten; ta; to'],'那':['nà','that','tamten; tamta; tamto'],
+'人':['rén','person; people','człowiek; ludzie'],'大':['dà','big; large','duży'],'小':['xiǎo','small','mały'],
+'中':['zhōng','middle; China (in compounds)','środek; Chiny (w złożeniach)'],'国':['guó','country; state','kraj; państwo'],
+'中国':['zhōng guó','China','Chiny'],'汉':['hàn','Han Chinese; Chinese','Han; chiński'],'字':['zì','written character; word','znak; wyraz'],
+'汉字':['hàn zì','Chinese character(s)','znak(i) chińskie'],'书':['shū','book','książka'],'写':['xiě','to write','pisać'],
+'学习':['xué xí','to study; to learn','uczyć się'],'学':['xué','to study; to learn','uczyć się'],'生':['shēng','life; to be born; student (in compounds)','życie; rodzić się; uczeń (w złożeniach)'],
+'学生':['xué sheng','student','uczeń; student'],'老师':['lǎo shī','teacher','nauczyciel'],'老':['lǎo','old','stary'],'师':['shī','teacher; master','nauczyciel; mistrz'],
+'书写':['shū xiě','handwriting; to write','pismo odręczne; pisać'],'练习':['liàn xí','to practise; exercise','ćwiczyć; ćwiczenie'],
+'水':['shuǐ','water','woda'],'火':['huǒ','fire','ogień'],'木':['mù','wood; tree','drewno; drzewo'],'山':['shān','mountain','góra'],
+'日':['rì','sun; day','słońce; dzień'],'月':['yuè','moon; month','księżyc; miesiąc'],'天':['tiān','sky; day','niebo; dzień'],
+'明':['míng','bright; clear','jasny'],'明天':['míng tiān','tomorrow','jutro'],'今天':['jīn tiān','today','dzisiaj'],
+'再见':['zài jiàn','goodbye','do widzenia'],'谢谢':['xiè xie','thank you','dziękuję'],'请':['qǐng','please; to invite','proszę; zapraszać'],
+'对':['duì','correct; right; towards','poprawny; zgadzać się; wobec'],'再':['zài','again','znowu'],'见':['jiàn','to see; to meet','widzieć; spotkać'],
+'家':['jiā','home; family','dom; rodzina'],'爱':['ài','to love; love','kochać; miłość'],'猫':['māo','cat','kot'],'狗':['gǒu','dog','pies'],
+'吃':['chī','to eat','jeść'],'喝':['hē','to drink','pić'],'饭':['fàn','meal; cooked rice','posiłek; ugotowany ryż'],
+'朋友':['péng you','friend','przyjaciel; znajomy'],'朋友们':['péng you men','friends','przyjaciele; znajomi'],
+'学校':['xué xiào','school','szkoła'],'电脑':['diàn nǎo','computer','komputer'],'手机':['shǒu jī','mobile phone','telefon komórkowy'],
+'钱':['qián','money','pieniądze'],'多少':['duō shao','how many; how much','ile'],'什么':['shén me','what','co; jaki'],
+'时候':['shí hou','time; moment','czas; chwila'],'现在':['xiàn zài','now','teraz'],'名字':['míng zi','name','imię; nazwa'],
+'叫':['jiào','to be called; to call','nazywać się; wołać'],'叫做':['jiào zuò','to be called; to be known as','nazywać się'],
+'工作':['gōng zuò','work; job','praca'],'喜欢':['xǐ huan','to like','lubić'],'想':['xiǎng','to think; to want','myśleć; chcieć'],
+'去':['qù','to go','iść; jechać'],'来':['lái','to come','przychodzić; przyjeżdżać'],'看':['kàn','to look; to watch; to read','patrzeć; oglądać; czytać'],
+'听':['tīng','to listen','słuchać'],'说':['shuō','to speak; to say','mówić'],'读':['dú','to read','czytać'],
+'一':['yī','one','jeden'],'二':['èr','two','dwa'],'三':['sān','three','trzy'],'四':['sì','four','cztery'],'五':['wǔ','five','pięć'],
+'六':['liù','six','sześć'],'七':['qī','seven','siedem'],'八':['bā','eight','osiem'],'九':['jiǔ','nine','dziewięć'],'十':['shí','ten','dziesięć']
+};
+function getTerms(){
+ const lines=$('chars').value.split(/\n+/).map(s=>s.trim()).filter(Boolean);
+ const terms=[];
+ lines.forEach(line=>{
+  const chunks=line.split(/[\s，,、；;]+/).filter(Boolean);
+  chunks.forEach(chunk=>{
+   if(glossary[chunk])terms.push(chunk);
+   else [...chunk].forEach(ch=>terms.push(ch));
+  });
+ });
+ return [...new Set(terms)];
+}
+function pinyinFor(term){
+ try{
+  const api=window.pinyinPro||window.PinyinPro;
+  if(api&&typeof api.pinyin==='function'){
+   const result=api.pinyin(term,{toneType:'symbol',type:'array'});
+   if(Array.isArray(result)&&result.length)return result.join(' ');
+   if(typeof result==='string'&&result.trim())return result.trim();
+  }
+ }catch(e){}
+ if(glossary[term])return glossary[term][0];
+ const chars=[...term];
+ return chars.map(ch=>glossary[ch]?.[0]||'').filter(Boolean).join(' ');
+}
+function infoFor(term){
+ const known=glossary[term];
+ const chars=[...term], perChar=chars.map(ch=>glossary[ch]);
+ let meaning=known?known[lang==='pl'?2:1]:null;
+ if(!meaning&&perChar.length>1&&perChar.every(Boolean)) meaning=lang==='pl'?'Znaczenie znak po znaku (kontekst może je zmieniać)':'Character-by-character meaning (context may change it)';
+ if(!meaning&&perChar.length===1&&perChar[0]) meaning=perChar[0][lang==='pl'?2:1];
+ return [pinyinFor(term),meaning||''];
+}
+function addLines(cell,kind){
+ ({grid:['lv','lh'],mizi:['ld ld1','ld ld2'],huimi:['lv','lh','ld ld1','ld ld2']})[kind].forEach(c=>{const l=document.createElement('i');l.className='ln '+c;cell.appendChild(l)});
+}
+function render(){
+ const terms=getTerms(),gray=+$('gray').value,black=$('black').checked?1:0,blank=+$('blank').value,repeats=+$('repeats').value,kind=$('style').value,total=gray+black+blank,showInfo=$('showInfo').checked;
+ ['gray','blank','repeats'].forEach(id=>$(id+'Val').textContent=$(id).value);
+ $('ratioText').textContent=translations[lang].ratio.replace('{g}',gray).replace('{b}',black).replace('{e}',blank).replace('{t}',total);
+ const t=translations[lang],st=$('sheetTitle'),showT=$('showTitle').checked;
+ $('titleText').disabled=!showT;$('titleText').placeholder=t.sheetTitle;
+ st.hidden=!showT&&nameMode==='none';st.textContent='';
+ if(showT){const b=document.createElement('strong');b.textContent=$('titleText').value.trim()||t.sheetTitle;st.appendChild(b)}
+ if(nameMode!=='none'){const n=document.createElement('span');n.className='name-line';n.textContent=nameMode==='name'?t.name:t.nameClassText;st.appendChild(n)}
+ const out=$('output');out.innerHTML='';
+ terms.forEach(term=>{
+  const group=document.createElement('div');group.className='practice-group';
+  const [pin,meaning]=infoFor(term);
+  for(let r=0;r<repeats;r++){
+   if(showInfo){
+    const meta=document.createElement('div');meta.className='row-info';
+    const pinyinLine=document.createElement('span');pinyinLine.className='pinyin';pinyinLine.textContent=pin||'—';
+    const meaningLine=document.createElement('span');meaningLine.className='meaning';meaningLine.textContent=meaning;
+    meta.append(pinyinLine,meaningLine);
+    group.appendChild(meta);
+   }
+   const row=document.createElement('div');row.className='practice-row';row.style.setProperty('--cols',total);
+   for(let i=0;i<total;i++){
+    const cell=document.createElement('div');cell.className='cell '+kind;
+    addLines(cell,kind);
+    if(i<black){cell.classList.add('black');const glyph=document.createElement('span');glyph.className='glyph';glyph.textContent=term;glyph.style.fontSize=`calc(70cqw / var(--cols) / ${Math.max(1,[...term].length)})`;cell.appendChild(glyph)}
+    else if(i<black+gray){cell.classList.add('gray');const glyph=document.createElement('span');glyph.className='glyph';glyph.textContent=term;glyph.style.fontSize=`calc(70cqw / var(--cols) / ${Math.max(1,[...term].length)})`;cell.appendChild(glyph)}
+    else{cell.classList.add('empty')}
+    row.appendChild(cell);
+   }
+   group.appendChild(row);
+  }
+  out.appendChild(group);
+ });
+if(terms.length&&$('fill').checked){
+  const paper=$('paper'),cs=getComputedStyle(paper),gap=9;
+  const avail=paper.clientWidth*297/210-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-(st.hidden?0:st.offsetHeight+18);
+  const mk=()=>{const g=document.createElement('div');g.className='practice-group';const r=document.createElement('div');r.className='practice-row';r.style.setProperty('--cols',total);for(let i=0;i<total;i++){const c=document.createElement('div');c.className='cell empty '+kind;addLines(c,kind);r.appendChild(c)}g.appendChild(r);return g};
+  const probe=mk();out.appendChild(probe);const rowH=probe.offsetHeight;out.removeChild(probe);
+  const n=rowH>0?Math.floor((avail-out.offsetHeight)/(rowH+gap)):0;
+  for(let i=0;i<n;i++)out.appendChild(mk());
+ }
+ if(!terms.length)out.innerHTML='<p style="color:#777">'+translations[lang].emptyMessage+'</p>';
+}
+['chars','gray','black','blank','repeats','style','showInfo','fill','showTitle','titleText'].forEach(id=>$(id).addEventListener('input',render));
+document.querySelectorAll('.grid-choice').forEach(button=>button.addEventListener('click',()=>{ $('style').value=button.dataset.style; document.querySelectorAll('.grid-choice').forEach(item=>{const active=item===button;item.classList.toggle('active',active);item.setAttribute('aria-pressed',String(active));});render(); }));
+document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>{nameMode=b.dataset.name;document.querySelectorAll('.seg button').forEach(x=>x.classList.toggle('active',x===b));render()}));
+$('print').addEventListener('click',()=>window.print());
+const loadScript=src=>new Promise((ok,fail)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=fail;document.head.appendChild(s)});
+$('pdf').addEventListener('click',async()=>{
+ const btn=$('pdf');btn.classList.add('busy');
+ try{
+  if(!window.html2canvas)await loadScript('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
+  if(!window.jspdf)await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+  const paper=$('paper');
+  paper.querySelectorAll('.cell,.glyph').forEach(e=>e.style.fontSize=getComputedStyle(e).fontSize);
+  const canvas=await html2canvas(paper,{scale:2.5,backgroundColor:'#fff'});
+  render();
+  const pdf=new jspdf.jsPDF({unit:'mm',format:'a4'}),pageH=Math.floor(canvas.width*297/210);
+  for(let y=0,n=0;y<canvas.height;y+=pageH,n++){
+   const part=document.createElement('canvas');part.width=canvas.width;part.height=pageH;
+   const ctx=part.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,part.width,pageH);ctx.drawImage(canvas,0,y,canvas.width,Math.min(pageH,canvas.height-y),0,0,canvas.width,Math.min(pageH,canvas.height-y));
+   if(n)pdf.addPage();
+   pdf.addImage(part.toDataURL('image/jpeg',.95),'JPEG',0,0,210,297);
+  }
+  const custom=$('showTitle').checked?$('titleText').value.trim().replace(/[\\/:*?"<>|\u0000-\u001f]+/g,' ').replace(/\s+/g,' ').trim().slice(0,80):'';
+  pdf.save((custom||'character-practice')+'.pdf');
+ }catch(e){render();window.print()}
+ btn.classList.remove('busy');
+});
+render();
+
+const root=document.documentElement;
+let px=0,py=0,pending=false,target=null;
+addEventListener('pointermove',e=>{
+ px=e.clientX;py=e.clientY;target=e.target;
+ if(e.pointerType==='touch')return;
+ if(!pending){pending=true;requestAnimationFrame(()=>{
+  pending=false;
+  root.style.setProperty('--mx',px+'px');root.style.setProperty('--my',py+'px');
+  const g=target&&target.closest&&target.closest('.glass');
+  if(g){const r=g.getBoundingClientRect();g.style.setProperty('--px',px-r.left+'px');g.style.setProperty('--py',py-r.top+'px')}
+ })}
+},{passive:true});
+addEventListener('pointerdown',e=>{
+ const ring=document.createElement('span');ring.className='ring fx';
+ ring.style.left=e.clientX+'px';ring.style.top=e.clientY+'px';
+ document.body.appendChild(ring);ring.addEventListener('animationend',()=>ring.remove());
+ const b=e.target.closest&&e.target.closest('button');
+ if(b){
+  const r=b.getBoundingClientRect(),s=Math.max(r.width,r.height)*2,rip=document.createElement('span');
+  rip.className='rip fx';rip.style.cssText=`width:${s}px;height:${s}px;left:${e.clientX-r.left-s/2}px;top:${e.clientY-r.top-s/2}px`;
+  b.appendChild(rip);rip.addEventListener('animationend',()=>rip.remove());
+ }
+},{passive:true});
+function paintRange(el){el.style.setProperty('--fill',(el.value-el.min)/(el.max-el.min)*100+'%')}
+document.querySelectorAll('input[type=range]').forEach(el=>{
+ paintRange(el);
+ el.addEventListener('input',()=>{
+  paintRange(el);
+  const v=$(el.id+'Val');if(v){v.classList.add('pop');setTimeout(()=>v.classList.remove('pop'),160)}
+ });
+});
+function demo(el,list,cols){
+ el.textContent='';const row=document.createElement('div');row.className='practice-row';row.style.setProperty('--cols',cols);
+ list.forEach(([kind,type])=>{const c=document.createElement('div');c.className='cell '+kind+' '+type;addLines(c,kind);if(type!=='empty'){const g=document.createElement('span');g.className='glyph';g.textContent='你';c.appendChild(g)}row.appendChild(c)});
+ el.appendChild(row);
+}
+function buildDemos(){
+ document.querySelectorAll('[data-demo=row]').forEach(el=>demo(el,[['grid','black'],['grid','gray'],['grid','gray'],['grid','gray'],['grid','empty'],['grid','empty'],['grid','empty'],['grid','empty']],8));
+ document.querySelectorAll('[data-demo=grids]').forEach(el=>demo(el,[['grid','black'],['mizi','black'],['huimi','black']],3));
+ document.querySelectorAll('[data-demo=info]').forEach(el=>{el.style.setProperty('--cols',6);el.parentElement.style.maxWidth='100%';
+  el.textContent='';['black','gray','gray','empty','empty','empty'].forEach(t=>{const c=document.createElement('div');c.className='cell grid '+t;addLines(c,'grid');if(t!=='empty'){const g=document.createElement('span');g.className='glyph';g.textContent='你';c.appendChild(g)}el.appendChild(c)})});
+}
+function route(){
+ const g=location.hash==='#how-to';
+ $('guide').hidden=!g;document.querySelector('main').hidden=g;
+ if(g)buildDemos();else render();
+ window.scrollTo(0,0);
+}
+addEventListener('hashchange',route);
+$('howBtn').addEventListener('click',()=>{location.hash='how-to'});
+document.querySelectorAll('[data-back]').forEach(b=>b.addEventListener('click',()=>{location.hash='generator'}));
+let rz;addEventListener('resize',()=>{cancelAnimationFrame(rz);rz=requestAnimationFrame(()=>{if(!$('guide').hidden)return;render()})});
+route();
+</script>
+</body>
+</html>
