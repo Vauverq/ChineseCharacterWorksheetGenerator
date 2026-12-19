@@ -205,6 +205,10 @@ footer p{margin:0 0 8px}
 中国
 学习</textarea>
 <div class="hint" data-i18n="charactersHint">Enter characters or words. Each character gets its own practice row.</div>
+<button type="button" id="cleanBtn" data-i18n="cleanBtn" style="width:100%;margin-top:10px">Remove unsupported characters</button>
+<div class="hint" id="cleanMsg" aria-live="polite"></div>
+<div class="hint" data-i18n="tplLabel" style="margin-top:10px">Ready-made templates</div>
+<div class="actions" style="margin-top:6px"><button type="button" class="tplBtn" data-tpl="basic" data-i18n="tplBasic" style="padding:6px 10px;font-size:12px">Basics</button><button type="button" class="tplBtn" data-tpl="numbers" data-i18n="tplNumbers" style="padding:6px 10px;font-size:12px">Numbers</button><button type="button" class="tplBtn" data-tpl="family" data-i18n="tplFamily" style="padding:6px 10px;font-size:12px">Family</button></div>
 
 <div class="setting-option">
 <label class="check-option" for="showTitle"><input id="showTitle" type="checkbox" checked> <span data-i18n="showTitle">Show sheet title</span></label>
@@ -303,8 +307,8 @@ footer p{margin:0 0 8px}
 const $=id=>document.getElementById(id);
 let lang='en',nameMode='none',cur=0,pageCount=1,lastW=794,thT;
 const translations={
-en:{title:'Chinese Character Writing Sheet Generator',subtitle:'Create printable practice sheets for Chinese characters.',settings:'Sheet settings',characters:'Chinese characters',charactersHint:'Enter characters or words. Each character gets its own practice row.',grayLabel:'Gray tracing characters',blackLabel:'Black model characters',blankLabel:'Empty practice cells',repeatLabel:'Number of practice rows',none:'None',many:'Many',few:'Few',gridType:'Grid type',generate:'Update preview',showInfo:'Show pinyin and translation above each row',printHint:'Character size automatically fits each cell. The sheet is formatted for A4 printing.',preview:'Sheet preview',pdf:'Download PDF',print:'Print',sheetTitle:'汉字书写练习 · Character practice',name:'Name: ______________________________',nameClassText:'Name: ______________________  Class: ______',showTitle:'Show sheet title',fillLabel:'Fill the rest of the sheet with empty cells',page:'Page',infoSizeLabel:'Pinyin and translation size',small:'Small',large:'Large',betaNote:'Beta version: errors may occur, and the site is being improved.',createdBy:'Created by',aiNote:'made with ChatGPT and Claude',nameField:'Name field',nameNone:'None',nameOnly:'Name',nameClass:'Name and class',footer:'Practice carefully and keep each character balanced.',ratio:'Per row: {b} black · {g} gray · {e} empty cells ({t} total).',emptyMessage:'Enter at least one Chinese character.'},
-pl:{title:'Generator arkuszy do pisania chińskich znaków',subtitle:'Twórz arkusze do ćwiczenia pisania chińskich znaków.',settings:'Ustawienia arkusza',characters:'Chińskie znaki',charactersHint:'Wpisz znaki lub słowa. Każdy znak otrzyma osobny wiersz ćwiczeń.',grayLabel:'Szare znaki do obrysowywania',blackLabel:'Czarne znaki wzorcowe',blankLabel:'Puste kratki do ćwiczenia',repeatLabel:'Liczba wierszy ćwiczeń',none:'Brak',many:'Dużo',few:'Mało',gridType:'Rodzaj kratki',generate:'Odśwież podgląd',showInfo:'Pokaż pinyin i tłumaczenie nad każdym wierszem',printHint:'Rozmiar znaku automatycznie dopasowuje się do kratki. Arkusz jest przygotowany do druku A4.',preview:'Podgląd arkusza',pdf:'Pobierz PDF',print:'Drukuj',sheetTitle:'汉字书写练习 · Ćwiczenie pisania znaków',name:'Imię: ______________________________',nameClassText:'Imię: ______________________  Klasa: ______',showTitle:'Pokaż tytuł arkusza',fillLabel:'Wypełnij resztę arkusza pustymi kratkami',page:'Strona',infoSizeLabel:'Rozmiar pinyin i tłumaczenia',small:'Małe',large:'Duże',betaNote:'Wersja beta: mogą występować błędy, a strona jest ulepszana.',createdBy:'Stworzone przez',aiNote:'stworzone przy użyciu ChatGPT i Claude',nameField:'Pole na imię',nameNone:'Brak',nameOnly:'Imię',nameClass:'Imię i klasa',footer:'Pisz starannie i zachowuj proporcje każdego znaku.',ratio:'W każdym wierszu: {b} czarne · {g} szare · {e} puste kratki (łącznie {t}).',emptyMessage:'Wpisz przynajmniej jeden chiński znak.'}
+en:{title:'Chinese Character Writing Sheet Generator',subtitle:'Create printable practice sheets for Chinese characters.',settings:'Sheet settings',characters:'Chinese characters',charactersHint:'Enter characters or words. Each character gets its own practice row.',cleanBtn:'Remove unsupported characters',tplLabel:'Ready-made templates',tplBasic:'Basics',tplNumbers:'Numbers',tplFamily:'Family',grayLabel:'Gray tracing characters',blackLabel:'Black model characters',blankLabel:'Empty practice cells',repeatLabel:'Number of practice rows',none:'None',many:'Many',few:'Few',gridType:'Grid type',generate:'Update preview',showInfo:'Show pinyin and translation above each row',printHint:'Character size automatically fits each cell. The sheet is formatted for A4 printing.',preview:'Sheet preview',pdf:'Download PDF',print:'Print',sheetTitle:'汉字书写练习 · Character practice',name:'Name: ______________________________',nameClassText:'Name: ______________________  Class: ______',showTitle:'Show sheet title',fillLabel:'Fill the rest of the sheet with empty cells',page:'Page',infoSizeLabel:'Pinyin and translation size',small:'Small',large:'Large',betaNote:'Beta version: errors may occur, and the site is being improved.',createdBy:'Created by',aiNote:'made with ChatGPT and Claude',nameField:'Name field',nameNone:'None',nameOnly:'Name',nameClass:'Name and class',footer:'Practice carefully and keep each character balanced.',ratio:'Per row: {b} black · {g} gray · {e} empty cells ({t} total).',emptyMessage:'Enter at least one Chinese character.'},
+pl:{title:'Generator arkuszy do pisania chińskich znaków',subtitle:'Twórz arkusze do ćwiczenia pisania chińskich znaków.',settings:'Ustawienia arkusza',characters:'Chińskie znaki',charactersHint:'Wpisz znaki lub słowa. Każdy znak otrzyma osobny wiersz ćwiczeń.',cleanBtn:'Usuń nieobsługiwane znaki',tplLabel:'Gotowe szablony',tplBasic:'Podstawy',tplNumbers:'Liczby',tplFamily:'Rodzina',grayLabel:'Szare znaki do obrysowywania',blackLabel:'Czarne znaki wzorcowe',blankLabel:'Puste kratki do ćwiczenia',repeatLabel:'Liczba wierszy ćwiczeń',none:'Brak',many:'Dużo',few:'Mało',gridType:'Rodzaj kratki',generate:'Odśwież podgląd',showInfo:'Pokaż pinyin i tłumaczenie nad każdym wierszem',printHint:'Rozmiar znaku automatycznie dopasowuje się do kratki. Arkusz jest przygotowany do druku A4.',preview:'Podgląd arkusza',pdf:'Pobierz PDF',print:'Drukuj',sheetTitle:'汉字书写练习 · Ćwiczenie pisania znaków',name:'Imię: ______________________________',nameClassText:'Imię: ______________________  Klasa: ______',showTitle:'Pokaż tytuł arkusza',fillLabel:'Wypełnij resztę arkusza pustymi kratkami',page:'Strona',infoSizeLabel:'Rozmiar pinyin i tłumaczenia',small:'Małe',large:'Duże',betaNote:'Wersja beta: mogą występować błędy, a strona jest ulepszana.',createdBy:'Stworzone przez',aiNote:'stworzone przy użyciu ChatGPT i Claude',nameField:'Pole na imię',nameNone:'Brak',nameOnly:'Imię',nameClass:'Imię i klasa',footer:'Pisz starannie i zachowuj proporcje każdego znaku.',ratio:'W każdym wierszu: {b} czarne · {g} szare · {e} puste kratki (łącznie {t}).',emptyMessage:'Wpisz przynajmniej jeden chiński znak.'}
 };
 function setLanguage(next){
  lang=next;document.documentElement.lang=next;
@@ -347,6 +351,370 @@ const glossary={
 '一':['yī','one','jeden'],'二':['èr','two','dwa'],'三':['sān','three','trzy'],'四':['sì','four','cztery'],'五':['wǔ','five','pięć'],
 '六':['liù','six','sześć'],'七':['qī','seven','siedem'],'八':['bā','eight','osiem'],'九':['jiǔ','nine','dziewięć'],'十':['shí','ten','dziesięć']
 };
+/* Extra vocabulary: HSK 1 (format: word|pinyin|English|Polski). Existing entries above are kept. */
+const HSK_DATA=`八|bā|eight|osiem
+爸爸|bà ba|father; dad|tata; ojciec
+杯子|bēi zi|cup; glass|kubek; szklanka
+北京|běi jīng|Beijing|Pekin
+本|běn|measure word for books|licznik do książek
+不客气|bú kè qi|you're welcome|nie ma za co
+菜|cài|dish; vegetable|danie; warzywo
+茶|chá|tea|herbata
+出租车|chū zū chē|taxi|taksówka
+打电话|dǎ diàn huà|to make a phone call|dzwonić
+的|de|possessive particle|partykuła dzierżawcza
+点|diǎn|o'clock; point; a little|godzina; punkt; trochę
+电视|diàn shì|television|telewizja
+电影|diàn yǐng|movie; film|film
+东西|dōng xi|thing; stuff|rzecz; coś
+都|dōu|all; both|wszyscy; oba; wszystko
+对不起|duì bu qǐ|sorry|przepraszam
+多|duō|many; much|dużo; wiele
+儿子|ér zi|son|syn
+饭店|fàn diàn|restaurant; hotel|restauracja; hotel
+飞机|fēi jī|airplane|samolot
+分钟|fēn zhōng|minute|minuta
+高兴|gāo xìng|happy; glad|zadowolony; szczęśliwy
+个|gè|general measure word|uniwersalny licznik
+汉语|hàn yǔ|Chinese language|język chiński
+号|hào|number; day of the month|numer; dzień miesiąca
+和|hé|and; with|i; z
+很|hěn|very|bardzo
+后面|hòu miàn|behind; back|z tyłu; za
+回|huí|to return|wracać
+会|huì|can; to know how to; will|umieć; potrafić; będzie
+几|jǐ|how many (small number)|ile (o małej liczbie)
+开|kāi|to open; to drive; to start|otwierać; prowadzić; włączać
+看见|kàn jiàn|to see|zobaczyć; ujrzeć
+块|kuài|piece; yuan|kawałek; juan
+了|le|particle of completed action|partykuła dokonania
+冷|lěng|cold|zimny
+里|lǐ|inside|wewnątrz; w
+妈妈|mā ma|mom; mother|mama; matka
+买|mǎi|to buy|kupować
+没关系|méi guān xi|it doesn't matter|nic nie szkodzi
+没有|méi yǒu|not have; there is not|nie mieć; nie ma
+米饭|mǐ fàn|cooked rice|ugotowany ryż
+哪|nǎ|which|który
+哪儿|nǎr|where|gdzie
+能|néng|can; to be able to|móc; być w stanie
+年|nián|year|rok
+女儿|nǚ ér|daughter|córka
+漂亮|piào liang|pretty; beautiful|ładny; piękny
+苹果|píng guǒ|apple|jabłko
+前面|qián miàn|front; in front of|z przodu; przed
+热|rè|hot|gorący
+认识|rèn shi|to know (someone); to recognize|znać; poznać
+商店|shāng diàn|shop; store|sklep
+上|shàng|up; above; to go up|góra; na; wchodzić
+上午|shàng wǔ|morning|przedpołudnie
+少|shǎo|few; little|mało
+谁|shéi|who|kto
+水果|shuǐ guǒ|fruit|owoce
+睡觉|shuì jiào|to sleep|spać
+岁|suì|years old|lat (wiek)
+太|tài|too; extremely|zbyt; bardzo
+天气|tiān qì|weather|pogoda
+同学|tóng xué|classmate|kolega z klasy
+喂|wéi|hello (on the phone)|halo
+下|xià|down; below; to go down|dół; pod; schodzić
+下午|xià wǔ|afternoon|popołudnie
+下雨|xià yǔ|to rain|padać (o deszczu)
+先生|xiān sheng|Mr.; sir; husband|pan; mąż
+小姐|xiǎo jie|Miss; young lady|panna; pani
+些|xiē|some; a few|kilka; trochę
+星期|xīng qī|week|tydzień
+一点儿|yì diǎnr|a little|trochę
+衣服|yī fu|clothes|ubranie
+医生|yī shēng|doctor|lekarz
+医院|yī yuàn|hospital|szpital
+椅子|yǐ zi|chair|krzesło
+怎么|zěn me|how|jak
+怎么样|zěn me yàng|how about; how is it|jak; co powiesz na
+中午|zhōng wǔ|noon|południe
+住|zhù|to live; to stay|mieszkać; zatrzymać się
+桌子|zhuō zi|table; desk|stół; biurko
+昨天|zuó tiān|yesterday|wczoraj
+做|zuò|to do; to make|robić
+坐|zuò|to sit|siedzieć`;
+const LIST_DATA=`白天|bái tiān|daytime|dzień (pora dnia)
+半|bàn|half|pół
+包子|bāo zi|steamed stuffed bun|bułka na parze z nadzieniem
+边|biān|side; edge|strona; brzeg
+病|bìng|illness; to be ill|choroba; chorować
+不要|bú yào|don't; do not want|nie rób; nie chcieć
+唱|chàng|to sing|śpiewać
+超市|chāo shì|supermarket|supermarket
+车|chē|vehicle; car|pojazd; samochód
+大学|dà xué|university|uniwersytet
+大学生|dà xué shēng|university student|student
+第|dì|ordinal prefix|przedrostek liczebnika porządkowego
+店|diàn|shop|sklep
+电话|diàn huà|telephone|telefon
+电影院|diàn yǐng yuàn|cinema|kino
+读书|dú shū|to read; to study|czytać; uczyć się
+分|fēn|minute; cent; to divide|minuta; fen; dzielić
+歌|gē|song|piosenka
+好看|hǎo kàn|good-looking|ładny
+好听|hǎo tīng|pleasant to hear|przyjemny dla ucha
+好玩儿|hǎo wánr|fun|zabawny; fajny
+后|hòu|after; behind|po; z tyłu
+火车|huǒ chē|train|pociąg
+家人|jiā rén|family members|członkowie rodziny
+饺子|jiǎo zi|dumpling|pierogi (jiaozi)
+今年|jīn nián|this year|ten rok
+开车|kāi chē|to drive|prowadzić samochód
+看病|kàn bìng|to see a doctor|iść do lekarza
+口|kǒu|mouth; measure word for people|usta; licznik do osób
+没事|méi shì|it's nothing; no problem|nic się nie stało
+们|men|plural suffix|przyrostek liczby mnogiej
+面包|miàn bāo|bread|chleb
+面条儿|miàn tiáor|noodles|makaron
+明年|míng nián|next year|przyszły rok
+哪个|nǎ ge|which one|który
+哪里|nǎ lǐ|where|gdzie
+哪些|nǎ xiē|which (plural)|które
+那边|nà biān|over there|tam
+那个|nà ge|that one|tamten
+那里|nà lǐ|there|tam
+那儿|nà r|there|tam
+那些|nà xiē|those|tamte
+男朋友|nán péng you|boyfriend|chłopak
+女朋友|nǚ péng you|girlfriend|dziewczyna
+女士|nǚ shì|lady; madam|pani
+前|qián|front; before|przód; przed
+上课|shàng kè|to attend class|iść na lekcję
+上学|shàng xué|to go to school|chodzić do szkoły
+事|shì|matter; affair|sprawa
+书店|shū diàn|bookstore|księgarnia
+睡|shuì|to sleep|spać
+他们|tā men|they (masculine/mixed)|oni
+它们|tā men|they (things, animals)|one (rzeczy, zwierzęta)
+她们|tā men|they (feminine)|one (kobiety)
+听见|tīng jiàn|to hear|usłyszeć
+外边|wài bian|outside|na zewnątrz
+晚|wǎn|late; evening|późny; wieczór
+晚饭|wǎn fàn|dinner|kolacja
+午饭|wǔ fàn|lunch|obiad
+下班|xià bān|to finish work|kończyć pracę
+下课|xià kè|to finish class|kończyć lekcję
+小朋友|xiǎo péng you|child; little friend|dziecko; mały przyjaciel
+小学|xiǎo xué|primary school|szkoła podstawowa
+小学生|xiǎo xué shēng|primary school pupil|uczeń szkoły podstawowej
+星期日|xīng qī rì|Sunday|niedziela
+星期天|xīng qī tiān|Sunday|niedziela
+一半|yí bàn|half|połowa
+一些|yì xiē|some; a few|trochę; kilka
+有的|yǒu de|some|niektóre
+有点儿|yǒu diǎnr|a little; somewhat|trochę; nieco
+有些|yǒu xiē|some; somewhat|niektóre; nieco
+雨|yǔ|rain|deszcz
+元|yuán|yuan|juan
+早|zǎo|early; morning|wczesny; rano
+早饭|zǎo fàn|breakfast|śniadanie
+这边|zhè biān|over here|tutaj
+这个|zhè ge|this one|ten
+这里|zhè lǐ|here|tutaj
+这儿|zhè r|here|tutaj
+这些|zhè xiē|these|te
+中文|zhōng wén|Chinese language|język chiński
+中学|zhōng xué|secondary school|szkoła średnia
+中学生|zhōng xué shēng|secondary school student|uczeń szkoły średniej
+做饭|zuò fàn|to cook|gotować`;
+const HSK2_DATA=`啊|a|particle of surprise or softening|partykuła zdziwienia lub złagodzenia
+吧|ba|suggestion particle|partykuła propozycji
+白|bái|white|biały
+百|bǎi|hundred|sto
+帮助|bāng zhù|to help; help|pomagać; pomoc
+报纸|bào zhǐ|newspaper|gazeta
+比|bǐ|than; to compare|niż; porównywać
+别|bié|don't|nie rób
+长|cháng / zhǎng|long / to grow|długi / rosnąć
+唱歌|chàng gē|to sing|śpiewać
+出|chū|to go out; to come out|wychodzić
+穿|chuān|to wear|nosić (ubranie)
+次|cì|time (occurrence)|raz
+从|cóng|from|od; z
+错|cuò|wrong|błędny
+打篮球|dǎ lán qiú|to play basketball|grać w koszykówkę
+大家|dà jiā|everyone|wszyscy
+到|dào|to arrive; to|dotrzeć; do
+得|de / děi|particle of degree / must|partykuła stopnia / musieć
+等|děng|to wait|czekać
+弟弟|dì di|younger brother|młodszy brat
+第一|dì yī|first|pierwszy
+懂|dǒng|to understand|rozumieć
+对|duì|correct; towards|poprawny; wobec
+房间|fáng jiān|room|pokój
+非常|fēi cháng|very; extremely|bardzo; niezwykle
+服务员|fú wù yuán|waiter; attendant|kelner; obsługa
+高|gāo|tall; high|wysoki
+告诉|gào su|to tell|powiedzieć
+哥哥|gē ge|older brother|starszy brat
+给|gěi|to give; for|dawać; dla
+公共汽车|gōng gòng qì chē|bus|autobus
+公司|gōng sī|company|firma
+贵|guì|expensive|drogi
+过|guo|experienced-action particle|partykuła doświadczenia
+还|hái / huán|still; also / to return|jeszcze; też / oddać
+孩子|hái zi|child|dziecko
+好吃|hǎo chī|delicious|smaczny
+黑|hēi|black|czarny
+红|hóng|red|czerwony
+火车站|huǒ chē zhàn|train station|dworzec kolejowy
+机场|jī chǎng|airport|lotnisko
+鸡蛋|jī dàn|egg|jajko
+件|jiàn|measure word for clothes, matters|licznik do ubrań, spraw
+教室|jiào shì|classroom|sala lekcyjna
+姐姐|jiě jie|older sister|starsza siostra
+介绍|jiè shào|to introduce|przedstawiać
+进|jìn|to enter|wchodzić
+近|jìn|near|blisko
+就|jiù|just; then; right away|właśnie; wtedy; zaraz
+觉得|jué de|to feel; to think|czuć; uważać
+咖啡|kā fēi|coffee|kawa
+开始|kāi shǐ|to begin|zaczynać
+考试|kǎo shì|exam|egzamin
+可能|kě néng|maybe; possible|możliwe; może
+可以|kě yǐ|can; may|móc; wolno
+课|kè|lesson; class|lekcja
+快|kuài|fast; soon|szybki; wkrótce
+快乐|kuài lè|happy|wesoły; szczęśliwy
+累|lèi|tired|zmęczony
+离|lí|away from|od (odległość)
+两|liǎng|two|dwa
+零|líng|zero|zero
+路|lù|road|droga
+旅游|lǚ yóu|to travel; tourism|podróżować; turystyka
+卖|mài|to sell|sprzedawać
+慢|màn|slow|wolny
+忙|máng|busy|zajęty
+每|měi|every; each|każdy
+妹妹|mèi mei|younger sister|młodsza siostra
+门|mén|door; gate|drzwi; brama
+面条|miàn tiáo|noodles|makaron
+男|nán|male|mężczyzna
+您|nín|you (polite)|pan; pani (grzecznościowo)
+牛奶|niú nǎi|milk|mleko
+女|nǚ|female|kobieta
+旁边|páng biān|beside; next to|obok
+跑步|pǎo bù|to run; jogging|biegać
+便宜|pián yi|cheap|tani
+票|piào|ticket|bilet
+妻子|qī zi|wife|żona
+起床|qǐ chuáng|to get up|wstawać
+千|qiān|thousand|tysiąc
+铅笔|qiān bǐ|pencil|ołówek
+晴|qíng|sunny|słoneczny
+去年|qù nián|last year|zeszły rok
+让|ràng|to let; to make|pozwalać; kazać
+上班|shàng bān|to go to work|iść do pracy
+身体|shēn tǐ|body; health|ciało; zdrowie
+生病|shēng bìng|to be ill|chorować
+生日|shēng rì|birthday|urodziny
+时间|shí jiān|time|czas
+事情|shì qing|matter; thing|sprawa
+手表|shǒu biǎo|watch|zegarek
+说话|shuō huà|to speak; to talk|mówić; rozmawiać
+送|sòng|to give as a gift; to send|dać w prezencie; odprowadzić
+所以|suǒ yǐ|so; therefore|więc; dlatego
+因为|yīn wèi|because|ponieważ
+它|tā|it|ono
+踢足球|tī zú qiú|to play football|grać w piłkę nożną
+题|tí|question; problem|pytanie; zadanie
+跳舞|tiào wǔ|to dance|tańczyć
+外|wài|outside|na zewnątrz
+完|wán|to finish|skończyć
+玩|wán|to play; to have fun|bawić się
+晚上|wǎn shang|evening|wieczór
+往|wǎng|towards|w kierunku
+为什么|wèi shén me|why|dlaczego
+问|wèn|to ask|pytać
+问题|wèn tí|question; problem|pytanie; problem
+西瓜|xī guā|watermelon|arbuz
+希望|xī wàng|to hope; hope|mieć nadzieję; nadzieja
+洗|xǐ|to wash|myć; prać
+小时|xiǎo shí|hour|godzina
+笑|xiào|to laugh; to smile|śmiać się; uśmiechać się
+新|xīn|new|nowy
+姓|xìng|surname; to be surnamed|nazwisko
+休息|xiū xi|to rest|odpoczywać
+雪|xuě|snow|śnieg
+颜色|yán sè|color|kolor
+眼睛|yǎn jing|eye|oko
+羊肉|yáng ròu|mutton; lamb|baranina
+药|yào|medicine|lekarstwo
+要|yào|to want; to need; will|chcieć; potrzebować; zamierzać
+也|yě|also; too|też
+一起|yì qǐ|together|razem
+一下|yí xià|a bit; once|chwilę; raz
+已经|yǐ jīng|already|już
+意思|yì si|meaning|znaczenie
+阴|yīn|cloudy|pochmurny
+游泳|yóu yǒng|to swim|pływać
+右边|yòu bian|right side|prawa strona
+鱼|yú|fish|ryba
+远|yuǎn|far|daleko
+运动|yùn dòng|sport; exercise|sport; ćwiczenia
+再|zài|again|znowu
+早上|zǎo shang|morning|rano
+丈夫|zhàng fu|husband|mąż
+找|zhǎo|to look for|szukać
+着|zhe|continuous aspect particle|partykuła trwania
+真|zhēn|really; true|naprawdę; prawdziwy
+正在|zhèng zài|in the process of|właśnie (w trakcie)
+知道|zhī dào|to know|wiedzieć
+准备|zhǔn bèi|to prepare|przygotowywać
+走|zǒu|to walk; to go|iść; chodzić
+最|zuì|most|najbardziej
+左边|zuǒ bian|left side|lewa strona
+请问|qǐng wèn|may I ask|czy mogę zapytać
+公斤|gōng jīn|kilogram|kilogram
+张|zhāng|measure word for flat objects|licznik do płaskich przedmiotów
+外面|wài mian|outside|na zewnątrz
+里面|lǐ mian|inside|w środku
+以后|yǐ hòu|after; later|po; później
+以前|yǐ qián|before; ago|przedtem; temu`;
+(HSK_DATA+'\n'+HSK2_DATA+'\n'+LIST_DATA).split('\n').forEach(l=>{const p=l.split('|');if(p.length>=4&&!glossary[p[0]])glossary[p[0]]=[p[1],p[2],p[3]]});
+function segmentChunk(chunk){
+ const a=[...chunk],out=[];let i=0;
+ while(i<a.length){let j=Math.min(a.length,i+8),hit=1;
+  for(;j>i+1;j--){if(glossary[a.slice(i,j).join('')]){hit=j-i;break}}
+  out.push(a.slice(i,i+hit).join(''));i+=hit}
+ return out;
+}
+function removeUnsupported(){
+ const box=$('chars');let removed=0;
+ const lines=box.value.split('\n').map(line=>{
+  const parts=line.split(/([\s，,、；;]+)/);
+  const kept=[];
+  parts.forEach(part=>{
+   if(!part||/^[\s，,、；;]+$/.test(part))return;
+   const ok=segmentChunk(part).filter(seg=>{
+    if(glossary[seg])return true;
+    removed+=[...seg].length;return false});
+   if(ok.length)kept.push(ok.join(''));
+  });
+  return kept.join(' ');
+ }).filter(Boolean);
+ box.value=lines.join('\n');
+ box.dispatchEvent(new Event('input',{bubbles:true}));
+ $('cleanMsg').textContent=removed
+  ?(lang==='pl'?'Usunięto nieobsługiwane znaki: '+removed+'.':'Unsupported characters removed: '+removed+'.')
+  :(lang==='pl'?'Wszystkie znaki są obsługiwane.':'All characters are supported.');
+ render();
+}
+$('cleanBtn').addEventListener('click',removeUnsupported);
+const TEMPLATES={
+ basic:'你好\n谢谢\n再见\n对不起\n不客气\n没关系\n请\n我\n你\n他\n她\n我们\n你们\n是\n不\n好\n吗\n什么\n名字\n叫',
+ numbers:'一\n二\n三\n四\n五\n六\n七\n八\n九\n十\n百\n千\n零\n两',
+ family:'爸爸\n妈妈\n哥哥\n姐姐\n弟弟\n妹妹\n儿子\n女儿\n家人\n朋友\n老师\n学生\n同学\n孩子'
+};
+document.querySelectorAll('.tplBtn').forEach(b=>b.addEventListener('click',()=>{
+ const box=$('chars');box.value=TEMPLATES[b.dataset.tpl];
+ $('cleanMsg').textContent='';
+ box.dispatchEvent(new Event('input',{bubbles:true}));render();
+}));
 function getTerms(){
  const lines=$('chars').value.split(/\n+/).map(s=>s.trim()).filter(Boolean);
  const terms=[];
@@ -354,12 +722,16 @@ function getTerms(){
   const chunks=line.split(/[\s，,、；;]+/).filter(Boolean);
   chunks.forEach(chunk=>{
    if(glossary[chunk])terms.push(chunk);
-   else [...chunk].forEach(ch=>terms.push(ch));
+   else{const a=[...chunk];let i=0;
+    while(i<a.length){let j=Math.min(a.length,i+8),hit=1;
+     for(;j>i+1;j--){if(glossary[a.slice(i,j).join('')]){hit=j-i;break}}
+     terms.push(a.slice(i,i+hit).join(''));i+=hit}}
   });
  });
  return [...new Set(terms)];
 }
 function pinyinFor(term){
+ if(glossary[term])return glossary[term][0];
  try{
   const api=window.pinyinPro||window.PinyinPro;
   if(api&&typeof api.pinyin==='function'){
