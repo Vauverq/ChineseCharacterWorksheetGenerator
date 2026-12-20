@@ -112,7 +112,7 @@ button:disabled{opacity:.35;pointer-events:none}
 .thumb .page{display:block!important;box-shadow:none;border-radius:0;margin:0}
 .thumb b{position:absolute;right:5px;bottom:5px;z-index:2;background:#000c;color:#fff;font-size:11px;line-height:1;border-radius:8px;padding:3px 7px}
 @media(max-width:700px){.preview-body{grid-template-columns:1fr}.thumbs{flex-direction:row;position:static;max-height:none}}
-.paper{background:var(--paper);color:#171717;container-type:inline-size;width:100%;max-width:794px;aspect-ratio:210/297;margin:0 auto;--pad:34px;padding:34px 34px 40px;border-radius:10px;box-shadow:0 30px 80px #000a,0 0 0 1px #ffffff30,0 0 70px #5b6cff30}
+.paper{background:var(--paper);color:#171717;container-type:inline-size;width:100%;max-width:794px;aspect-ratio:210/297;margin:0 auto;--pad:34px;padding:34px 34px 33px;border-radius:10px;box-shadow:0 30px 80px #000a,0 0 0 1px #ffffff30,0 0 70px #5b6cff30}
 .sheet-title[hidden]{display:none}
 .sheet-title{flex-wrap:wrap;display:flex;justify-content:space-between;gap:15px;align-items:end;border-bottom:1px solid #dfe3e8;padding-bottom:12px;margin-bottom:18px}
 .sheet-title strong{font-size:19px}.name-line{margin-left:auto}
@@ -176,7 +176,7 @@ footer p{margin:0 0 8px}
  .preview-wrap{width:210mm;animation:none}
  .preview-body,.stage{display:block}
  .pager,.thumbs,.measure{display:none!important}
- #pages .page{display:block!important;width:210mm;height:296mm;aspect-ratio:auto;margin:0;padding:12mm 12mm 10mm;box-shadow:none;border-radius:0;break-after:page;overflow:hidden}
+ #pages .page{display:block!important;width:210mm;height:296mm;aspect-ratio:auto;margin:0;padding:12mm 12mm 8.7mm;box-shadow:none;border-radius:0;break-after:page;overflow:hidden}
  #pages .page:last-child{break-after:auto}
  .rows{gap:2.2mm}
  .practice-row{gap:1.5mm}
@@ -257,7 +257,7 @@ footer p{margin:0 0 8px}
 .tpl-lvls button.active{border-color:var(--c);background:color-mix(in srgb,var(--c) 22%,transparent);box-shadow:0 0 0 2px color-mix(in srgb,var(--c) 30%,transparent),0 6px 20px color-mix(in srgb,var(--c) 40%,transparent)}
 .tpl-lvls button.active svg{filter:drop-shadow(0 0 4px var(--c))}
 .tpl-lvls button.active svg .on{opacity:1}
-.wm{position:absolute;left:4.2%;right:4.2%;bottom:3.2%;z-index:5;display:none;flex-direction:row;justify-content:space-between;align-items:flex-end;font:400 calc(9.5 * 100cqw / 794)/1.25 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#b3b8c2;opacity:.6;white-space:nowrap;pointer-events:none;user-select:none;-webkit-user-select:none}
+.wm{position:absolute;left:4.2%;right:4.2%;bottom:2.1%;z-index:5;display:none;flex-direction:row;justify-content:space-between;align-items:flex-end;font:400 calc(9.5 * 100cqw / 794)/1.1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#b3b8c2;opacity:.6;white-space:nowrap;pointer-events:none;user-select:none;-webkit-user-select:none}
 .capturing .wm{display:flex}
 .wm a{color:inherit;text-decoration:none;pointer-events:auto}
 #pages:not([data-tool=select]) .wm a{pointer-events:none}
