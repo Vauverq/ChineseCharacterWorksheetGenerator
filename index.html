@@ -437,7 +437,9 @@ button,.tt,.uns-tag,.grid-choice,.fw-choice{-webkit-font-smoothing:antialiased;t
 header{position:relative;width:calc(100% - 36px);max-width:1524px;margin:0 auto 48px;padding:10px 22px 12px;border:1px solid #ffffff0f;border-top:0;border-radius:0 0 22px 22px;background:linear-gradient(180deg,#ffffff09,#ffffff03);-webkit-backdrop-filter:blur(12px) saturate(1.3);backdrop-filter:blur(12px) saturate(1.3);box-shadow:0 6px 20px #0002}
 @media(min-width:1700px){header{max-width:1844px}}
 .hdr-left{left:22px;top:14px}
-.language{right:22px;top:14px}
+.language{right:22px;top:14px;z-index:10}
+.hdr-left{z-index:10}
+header h1{pointer-events:none}
 @media(max-width:1459px){header{padding:12px 14px 12px}.hdr-left,.language{position:static}.hdr-left{margin:0 auto 10px}.language{margin:0 auto 10px}}
 @media(max-width:520px){header{margin:0 auto 32px;border-radius:0 0 18px 18px}}
 /* glassy title */
@@ -2245,7 +2247,9 @@ function restoreState(){
 restoreState();
 addEventListener('pagehide',()=>{clearTimeout(saveT);saveState()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTimeout(saveT);saveState()}});
+try{if('scrollRestoration' in history)history.scrollRestoration='manual'}catch(e){}
 route();
+(function(){const top=()=>window.scrollTo(0,0);top();requestAnimationFrame(top);addEventListener('load',()=>{top();setTimeout(top,60)});addEventListener('pageshow',top)})();
 </script>
 </body>
 </html>
