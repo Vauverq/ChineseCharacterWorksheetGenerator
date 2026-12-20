@@ -1,0 +1,1715 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#05070f">
+<title>Chinese Character Writing Sheet Generator</title>
+<style>
+:root{--ink:#eef2ff;--muted:#a9b4cf;--accent:#8fa2ff;--accent2:#6ee7f9;--paper:#fff;--mx:50%;--my:30%;--glass:linear-gradient(145deg,#ffffff1c,#ffffff08);--edge:#ffffff26}
+*{box-sizing:border-box}
+html{background:#05070f}
+body{margin:0;color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+.bg{position:fixed;inset:0;z-index:-2;overflow:hidden;background:radial-gradient(ellipse at 50% -10%,#141c3a,#05070f 70%)}
+.bg i{position:absolute;width:60vmax;height:60vmax;border-radius:50%;opacity:.55;will-change:transform;animation:drift 26s ease-in-out infinite alternate}
+.bg i:nth-child(1){left:-18vmax;top:-20vmax;background:radial-gradient(circle,#5b6cff99,transparent 65%)}
+.bg i:nth-child(2){right:-22vmax;top:8vmax;background:radial-gradient(circle,#19c3d68c,transparent 65%);animation-duration:32s;animation-delay:-8s}
+.bg i:nth-child(3){left:20vw;bottom:-32vmax;background:radial-gradient(circle,#b45cff73,transparent 65%);animation-duration:38s;animation-delay:-15s}
+@keyframes drift{to{transform:translate3d(8vmax,6vmax,0) scale(1.15)}}
+.bg:after{content:"";position:absolute;inset:0;background:radial-gradient(circle 420px at var(--mx) var(--my),#8fa2ff1f,transparent 70%)}
+.ring{position:fixed;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;border:2px solid var(--accent2);pointer-events:none;z-index:49;animation:ring .7s cubic-bezier(.2,.7,.2,1) forwards}
+@keyframes ring{to{transform:scale(11);opacity:0;border-width:.4px}}
+header{padding:34px 20px 22px;text-align:center;position:relative;animation:rise .8s both}
+h1{font-size:clamp(25px,4.4vw,40px);margin:0 0 8px;letter-spacing:-.02em;font-weight:800;background:linear-gradient(110deg,#fff 20%,#b9c4ff 45%,#7ff0ff 70%,#fff);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 7s linear infinite}
+@keyframes shine{to{background-position:-220% 0}}
+header p{margin:0;color:var(--muted)}
+.language{position:absolute;right:22px;top:22px;display:flex;gap:7px}
+.glass{position:relative;background:var(--glass);border:1px solid var(--edge);backdrop-filter:blur(26px) saturate(1.9) brightness(1.05);-webkit-backdrop-filter:blur(26px) saturate(1.9) brightness(1.05);box-shadow:0 24px 60px #0007,inset 0 1px 0 #ffffff40,inset 0 -1px 0 #ffffff10,inset 0 0 24px #ffffff08;overflow:hidden}
+.glass:before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle 260px at var(--px,50%) var(--py,0%),#ffffff26,transparent 70%);opacity:0;transition:opacity .35s}
+.glass:hover:before{opacity:1}
+.glass>*{position:relative}
+main{max-width:1560px;margin:0 auto;padding:0 18px 40px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:22px;align-items:start}
+[hidden]{display:none!important}
+.settings{display:grid;grid-template-columns:300px 320px;gap:22px;align-items:start}
+.panel>label:first-child{margin-top:0}
+.panel{border-radius:26px;padding:20px;animation:rise .8s .1s both}
+.preview-wrap{min-width:0;animation:rise .8s .22s both}
+@keyframes rise{from{opacity:0;transform:translate3d(0,22px,0)}}
+.panel h2{font-size:17px;margin:0 0 14px}
+label{display:block;font-weight:650;font-size:13px;margin:13px 0 6px}
+textarea,select,input[type=text]{width:100%;border:1px solid #ffffff2e;border-radius:14px;padding:11px 13px;font:inherit;background:#0a1226a6;color:#f1f5ff;transition:border-color .2s,box-shadow .2s}
+textarea{min-height:108px;resize:vertical}
+textarea:focus{outline:0;border-color:var(--accent);box-shadow:0 0 0 3px #8fa2ff33,0 0 24px #8fa2ff30}
+.hint{color:var(--muted);font-size:12px;margin-top:6px}
+.setting-option{margin-top:12px;padding:10px 12px;border:1px solid #ffffff1c;border-radius:16px;background:#ffffff0a;transition:background .25s,border-color .25s,transform .25s}
+.setting-option:hover{background:#ffffff12;border-color:#ffffff30;transform:translateY(-1px)}
+.setting-option .check-option{margin:0;padding:0;border:0;background:transparent;display:flex;align-items:center;gap:10px}
+.setting-option .slider-head{margin-bottom:5px}
+.setting-option .slider-head label{margin:0}
+.setting-visual{margin:0 0 0 10px;min-height:31px;display:flex;align-items:center;gap:5px;color:#dce5f8;flex-shrink:0}
+.mini-cell{width:30px;height:30px;display:flex;align-items:center;justify-content:center;border:1px solid #aeb7c6;border-radius:5px;background:#fff;color:#171717;font:20px/1 "Noto Sans CJK SC","Microsoft YaHei",sans-serif;position:relative;box-shadow:0 2px 8px #0005}
+.mini-cell:before,.mini-cell:after{content:"";position:absolute;pointer-events:none}
+.mini-cell:before{left:50%;top:0;height:100%;border-left:1px dashed #d1d5dc}
+.mini-cell:after{top:50%;left:0;width:100%;border-top:1px dashed #d1d5dc}
+.mini-cell.gray-char{color:#b9bec7}.mini-cell.empty-char{color:transparent}
+.repeat-visual{justify-content:center;min-width:42px}.repeat-visual svg{display:block;width:42px;height:28px;overflow:visible}.repeat-visual rect{fill:#fff;fill-opacity:.08;stroke:#dce5f8;stroke-width:1.25}
+.slider-head{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;font-weight:650;margin-bottom:3px}
+.slider-head .setting-visual{margin-left:auto}
+.value{font-variant-numeric:tabular-nums;color:#fff;background:linear-gradient(135deg,#5b6cff,#3d9bd6);border-radius:9px;padding:2px 9px;min-width:32px;text-align:center;box-shadow:0 2px 12px #5b6cff66;transition:transform .2s}
+.value.pop{transform:scale(1.25)}
+.range-ends{display:flex;justify-content:space-between;color:#8a95b0;font-size:11px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;margin:12px 0 5px;border-radius:9px;background:linear-gradient(90deg,var(--accent) var(--fill,50%),#ffffff1f var(--fill,50%));cursor:pointer;outline:0}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#cfd7ff);box-shadow:0 0 0 4px #8fa2ff33,0 3px 10px #0008;transition:transform .15s,box-shadow .15s}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border:0;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#cfd7ff);box-shadow:0 0 0 4px #8fa2ff33,0 3px 10px #0008}
+input[type=range]:hover::-webkit-slider-thumb{transform:scale(1.15)}
+input[type=range]:active::-webkit-slider-thumb{transform:scale(1.3);box-shadow:0 0 0 8px #8fa2ff40,0 3px 14px #0008}
+.check-option{cursor:pointer;font-size:13px;font-weight:600}
+.check-option input{-webkit-appearance:none;appearance:none;width:38px;height:22px;border-radius:99px;background:#ffffff26;position:relative;flex:none;cursor:pointer;transition:background .25s,box-shadow .25s;margin:0}
+.check-option input:before{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 2px 6px #0006;transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
+.check-option input:checked{background:linear-gradient(135deg,#5b6cff,#2fb8d8);box-shadow:0 0 16px #5b6cff77}
+.check-option input:checked:before{transform:translateX(16px)}
+.ratio{margin-top:16px;padding:11px 13px;border-radius:14px;background:#ffffff0d;border:1px solid #ffffff18;font-size:12px;color:#c3cde0}
+.grid-options{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:7px}
+.grid-choice{display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px 4px;text-align:center;border:1px solid #ffffff2a;background:#ffffff0d;color:var(--ink);border-radius:16px;font-size:12px;font-weight:700;transition:transform .2s,background .2s,border-color .2s,box-shadow .25s}
+.grid-choice:hover{transform:translateY(-3px);background:#ffffff1a}
+.grid-choice.active{border-color:var(--accent);background:#8fa2ff2e;box-shadow:0 0 0 2px #8fa2ff30,0 8px 26px #5b6cff40}
+.grid-sample{width:50px;height:50px;position:relative;display:block;border:1px solid #aeb7c6;border-radius:6px;background-color:#fff}
+.grid-sample.tianzi{background-image:linear-gradient(90deg,transparent calc(50% - .75px),#aeb7c6 calc(50% - .75px),#aeb7c6 calc(50% + .75px),transparent calc(50% + .75px)),linear-gradient(0deg,transparent calc(50% - .75px),#aeb7c6 calc(50% - .75px),#aeb7c6 calc(50% + .75px),transparent calc(50% + .75px))}
+.grid-sample.mizi{background-image:linear-gradient(45deg,transparent calc(50% - .5px),#aeb7c6 50%,transparent calc(50% + .5px)),linear-gradient(-45deg,transparent calc(50% - .5px),#aeb7c6 50%,transparent calc(50% + .5px))}
+.grid-sample.huimi{background-image:linear-gradient(45deg,transparent calc(50% - .5px),#aeb7c6 50%,transparent calc(50% + .5px)),linear-gradient(-45deg,transparent calc(50% - .5px),#aeb7c6 50%,transparent calc(50% + .5px)),linear-gradient(90deg,transparent calc(50% - .75px),#aeb7c6 calc(50% - .75px),#aeb7c6 calc(50% + .75px),transparent calc(50% + .75px)),linear-gradient(0deg,transparent calc(50% - .75px),#aeb7c6 calc(50% - .75px),#aeb7c6 calc(50% + .75px),transparent calc(50% + .75px))}
+button{position:relative;overflow:hidden;border:1px solid #ffffff2e;border-radius:14px;padding:10px 15px;font:650 14px system-ui;color:var(--ink);cursor:pointer;background:linear-gradient(145deg,#ffffff24,#ffffff0c);box-shadow:inset 0 1px 0 #ffffff40,0 6px 18px #0004;transition:transform .2s cubic-bezier(.3,1.5,.5,1),box-shadow .25s,background .25s,border-color .25s;-webkit-tap-highlight-color:transparent}
+button:hover{transform:translateY(-2px);border-color:#ffffff55;box-shadow:inset 0 1px 0 #ffffff55,0 10px 26px #0005,0 0 22px #8fa2ff2e}
+button:active{transform:scale(.95)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
+.language button{display:flex;align-items:center;gap:7px;padding:8px 11px;font-size:12px;border-radius:12px}
+.language button.active{border-color:var(--accent);background:linear-gradient(145deg,#8fa2ff55,#5b6cff30);box-shadow:0 0 0 2px #8fa2ff2e,0 6px 20px #5b6cff55}
+.flag{width:25px;height:16px;display:block;border:1px solid #8994a8;border-radius:3px;flex:none}
+.actions{display:flex;gap:9px;flex-wrap:wrap}.actions button{display:inline-flex;align-items:center;gap:8px}.actions svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.busy{opacity:.55;pointer-events:none}
+.rip{position:absolute;border-radius:50%;background:#ffffff59;transform:scale(0);pointer-events:none;animation:rip .6s ease-out forwards}
+@keyframes rip{to{transform:scale(1);opacity:0}}
+.preview-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 2px 12px;padding:10px 12px 10px 18px;border-radius:20px}
+.preview-top h2{font-size:17px;margin:0}
+.preview-body{display:grid;grid-template-columns:minmax(0,1fr) 108px;gap:18px;align-items:start}
+.stage{min-width:0}
+.page{display:none}.page.current{display:block}
+.capturing .page{display:block!important;margin-bottom:20px}
+.measure{position:absolute;left:-99999px;top:0;visibility:hidden;pointer-events:none;aspect-ratio:auto;max-width:none;box-shadow:none}
+.pager{display:flex;align-items:center;justify-content:center;gap:14px;margin:16px auto 0;width:max-content;padding:8px 12px;border-radius:18px}
+.pager span{font-weight:700;font-variant-numeric:tabular-nums;min-width:96px;text-align:center}
+.pager button{padding:8px 12px}.pager svg{width:18px;height:18px;display:block;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+button:disabled{opacity:.35;pointer-events:none}
+.thumbs{display:flex;flex-direction:column;gap:14px;position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto;padding:6px;scrollbar-width:thin}
+.thumb{flex:none;width:108px;height:151px;padding:0;border-radius:7px;border:2px solid #ffffff30;background:#fff;box-shadow:0 8px 20px #0006}
+.thumb.active{border-color:var(--accent);box-shadow:0 0 0 3px #8fa2ff40,0 8px 24px #5b6cff66}
+.thumb .tin{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none}
+.thumb .page{display:block!important;box-shadow:none;border-radius:0;margin:0}
+.thumb b{position:absolute;right:5px;bottom:5px;z-index:2;background:#000c;color:#fff;font-size:11px;line-height:1;border-radius:8px;padding:3px 7px}
+@media(max-width:700px){.preview-body{grid-template-columns:1fr}.thumbs{flex-direction:row;position:static;max-height:none}}
+.paper{background:var(--paper);color:#171717;container-type:inline-size;width:100%;max-width:794px;aspect-ratio:210/297;margin:0 auto;--pad:34px;padding:34px 34px 40px;border-radius:10px;box-shadow:0 30px 80px #000a,0 0 0 1px #ffffff30,0 0 70px #5b6cff30}
+.sheet-title[hidden]{display:none}
+.sheet-title{flex-wrap:wrap;display:flex;justify-content:space-between;gap:15px;align-items:end;border-bottom:1px solid #dfe3e8;padding-bottom:12px;margin-bottom:18px}
+.sheet-title strong{font-size:19px}.name-line{margin-left:auto}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:9px}.seg button{padding:8px 4px;font-size:12px;border-radius:12px}.seg button.active{border-color:var(--accent);background:linear-gradient(145deg,#8fa2ff55,#5b6cff30);box-shadow:0 0 0 2px #8fa2ff2e,0 6px 20px #5b6cff55}
+input[type=text]{margin-top:10px}input[type=text]:focus{outline:0;border-color:var(--accent);box-shadow:0 0 0 3px #8fa2ff33}input[type=text]:disabled{opacity:.4}
+.name-line{font-size:12px;color:#777;white-space:nowrap}
+.rows{display:flex;flex-direction:column;gap:9px}
+.practice-group{display:flex;flex-direction:column;gap:4px}
+.row-info{display:flex;align-items:baseline;flex-wrap:wrap;column-gap:9px;font-family:system-ui,sans-serif;font-size:calc(var(--info,12) * 100cqw / 794);line-height:1.4;color:#667085;padding:0 2px 1px}
+.demo .row-info{font-size:12px}
+.row-info .pinyin{font-weight:750;color:#344054}
+.practice-row{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:5px}
+.cell{aspect-ratio:1;position:relative;isolation:isolate;display:flex;align-items:center;justify-content:center;border:1px solid #9da5b1;color:#c5c9d0;font-family:"Noto Sans CJK SC","Microsoft YaHei","SimSun",sans-serif;font-size:calc(70cqw / var(--cols));line-height:1;min-width:0;overflow:hidden;transition:background-color .2s,box-shadow .2s}
+.cell.empty:hover{background-color:#eef1ff;box-shadow:inset 0 0 0 1px #8fa2ff}
+.cell .ln{position:absolute;pointer-events:none;border:0 dashed #d1d5dc;z-index:0}
+.cell .lv{left:50%;top:0;height:100%;border-left-width:1px}
+.cell .lh{top:50%;left:0;width:100%;border-top-width:1px}
+.cell .ld{top:50%;left:-20.7%;width:141.4%;border-top-width:1px}
+.cell .ld1{transform:rotate(45deg)}.cell .ld2{transform:rotate(-45deg)}
+.cell .glyph{position:relative;z-index:2;display:block;line-height:1}
+.cell.gray{color:#b9bec7}.cell.black{color:#171717}.empty{color:transparent}
+.how,.back{display:inline-flex;align-items:center;gap:9px;padding:10px 18px}
+.how{margin-top:16px}
+.how svg,.back svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+html[lang=en] [data-l=pl],html[lang=pl] [data-l=en]{display:none}
+.guide{max-width:960px;margin:0 auto;padding:0 18px 40px;display:flex;flex-direction:column;gap:18px;animation:rise .6s both}
+.gcard{border-radius:26px;padding:22px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:center}
+.gcard.solo{grid-template-columns:1fr}
+.gcard h3{margin:0 0 8px;font-size:18px;display:flex;align-items:center;gap:11px}
+.gcard p{margin:0;color:var(--muted)}
+.gnum{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:14px;background:linear-gradient(135deg,#5b6cff,#2fb8d8);box-shadow:0 4px 16px #5b6cff66}
+.demo{container-type:inline-size;background:#fff;color:#171717;border-radius:12px;padding:14px;box-shadow:0 14px 40px #0006,0 0 0 1px #ffffff30}
+.cap{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:5px;margin-top:8px;text-align:center;font-size:11px;font-weight:650;color:#667085}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:12px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend .mini-cell{width:22px;height:22px;font-size:14px}
+.mock{font:20px/1.5 "Noto Sans CJK SC","Microsoft YaHei",sans-serif;background:#0a1226a6;border:1px solid #ffffff2e;border-radius:14px;padding:10px 14px;color:#f1f5ff}
+.demo .sheet-title{margin-bottom:0;border:0;padding:0}
+@media(max-width:700px){.gcard{grid-template-columns:1fr}}
+footer{text-align:center;padding:10px 18px 34px;color:var(--muted);font-size:12px;animation:rise .8s .3s both}
+footer p{margin:0 0 8px}
+.beta{display:inline-block;padding:6px 14px;border-radius:99px;border:1px solid #ffffff1f;background:#ffffff0d}
+.credits{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:4px 14px;font-size:13px}
+.credits strong{color:#fff}
+.ai{opacity:.25;font-size:11px}
+.tt{display:inline-flex;align-items:center;gap:9px;padding:10px 20px;font-weight:650;border-radius:99px;border:1px solid #ffffff1f;background:#ffffff0d;color:var(--muted);text-decoration:none;font-size:15px;transition:transform .2s,color .2s,box-shadow .2s}
+.tt:hover{color:#fff;transform:translateY(-2px);box-shadow:0 0 18px #25f4ee55,0 0 18px #fe2c5555}
+.tt svg{width:20px;height:20px;fill:currentColor}
+.tt.top{position:absolute;left:22px;top:22px;padding:8px 15px;font-size:14px}
+.tt.top svg{width:18px;height:18px}
+@media(max-width:1399px){main{grid-template-columns:1fr}.settings{grid-template-columns:1fr 1fr}}
+@media(max-width:900px){.paper{--pad:22px;padding:22px}}
+@media(max-width:760px){.settings{grid-template-columns:1fr}}
+@media(max-width:520px){.tt.top{position:static;display:flex;width:max-content;margin:0 auto 12px}.language{position:static;justify-content:center;margin:0 auto 12px}header{padding-top:14px}.preview-top{align-items:flex-start;flex-direction:column}.paper{--pad:14px;padding:14px}.sheet-title strong{font-size:15px}.name-line{font-size:10px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+@media print{
+ @page{size:A4;margin:0}
+ html,body{background:#fff;color:#111}
+ .bg,.ring,footer,header,.guide,.controls,.preview-top{display:none!important}
+ main{display:block;padding:0;margin:0;max-width:none}
+ .preview-wrap{width:210mm;animation:none}
+ .preview-body,.stage{display:block}
+ .pager,.thumbs,.measure{display:none!important}
+ #pages .page{display:block!important;width:210mm;height:296mm;aspect-ratio:auto;margin:0;padding:12mm 12mm 10mm;box-shadow:none;border-radius:0;break-after:page;overflow:hidden}
+ #pages .page:last-child{break-after:auto}
+ .rows{gap:2.2mm}
+ .practice-row{gap:1.5mm}
+ .cell{border-color:#929292}
+ .cell .ln{border-color:#bdbdbd}
+ .row-info{color:#555}
+}
+
+/* ===== v2 additions ===== */
+.paper.page{position:relative}
+.practice-group{position:relative}
+.practice-group.spread{gap:9px}.practice-group.joined{gap:5px}
+.practice-group.unsup{outline:2px dashed #ef4444;outline-offset:3px}
+.row-del{position:absolute;right:calc(3px - var(--pad,34px));top:50%;transform:translateY(-50%);z-index:6;width:clamp(14px,calc(var(--pad,34px) - 8px),22px);height:clamp(14px,calc(var(--pad,34px) - 8px),22px);padding:0;border-radius:50%;border:2px solid #fff;background:#e5484d;color:#fff;font:700 14px/1 system-ui,sans-serif;display:grid;place-items:center;opacity:0;pointer-events:none;box-shadow:0 2px 8px #0006;transition:opacity .15s,transform .2s,background .2s}
+.practice-group:hover .row-del,.practice-group.hov .row-del,.practice-group.unsup .row-del{opacity:1;pointer-events:auto}
+.row-del:active{transform:translateY(-50%) scale(.95)}
+.row-del:hover{background:#ff5d62;transform:translateY(-50%) scale(1.12);border-color:#fff;box-shadow:0 2px 8px #0006}
+@media(hover:none){.row-del{opacity:.92;pointer-events:auto}}
+.thumb .row-del,.thumb .ed-sel,.thumb .ed-ring,.thumb .uns-tag,.thumb .uns-pop{display:none!important}
+.thumb .practice-group.unsup,.thumb .practice-group.edited{outline:0}
+.thumb .warn.ok{border-color:#2563eb;color:#2563eb}
+.thumb .warn{position:absolute;right:5px;top:5px;z-index:3;width:22px;height:22px;border-radius:50%;background:#fff;border:2px solid #e5484d;color:#e5484d;font:900 14px/18px system-ui,sans-serif;font-style:normal;text-align:center;box-shadow:0 2px 6px #0007}
+.tpl-io{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.tpl-io button{display:flex;align-items:center;justify-content:center;gap:7px;padding:9px 8px;font-size:12.5px}
+.tpl-io svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.uns-box{margin-top:10px;padding:10px 12px;border:1px solid #ef444466;border-radius:16px;background:#ef44440f}
+.uns-head{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;font-weight:700;color:#ffb4b4}
+.uns-head b{background:#ef4444;color:#fff;border-radius:9px;padding:1px 8px;font-size:12px}
+.uns-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px;max-height:134px;overflow:auto;padding:3px;scrollbar-width:thin}
+.uns-cell{position:relative;aspect-ratio:1;display:flex;align-items:center;justify-content:center;border:1px solid #ffffff2e;border-radius:10px;background:#0a1226a6;font:22px/1 "Noto Sans CJK SC","Microsoft YaHei",system-ui,sans-serif;color:#fff}
+.uns-x{position:absolute;right:2px;top:2px;width:18px;height:18px;padding:0;border-radius:50%;font-size:13px;line-height:1;display:grid;place-items:center;background:#ef4444;border:0;color:#fff;box-shadow:none}
+.uns-x:hover{transform:scale(1.18);box-shadow:none;border:0}
+
+.uns-box.ed{border-color:#3b82f666;background:#3b82f60f}
+.uns-box.ed .uns-head{color:#a9c8ff}
+.uns-box.ed .uns-head b{background:#2563eb}
+.uns-ok{position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#2563eb;color:#fff;display:grid;place-items:center}
+.uns-ok svg{width:10px;height:10px;fill:none;stroke:currentColor;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+.practice-group.edited{outline:2px dashed #3b82f6;outline-offset:3px}
+.uns-tag{position:absolute;right:6px;top:-10px;z-index:6;display:inline-flex;align-items:center;gap:5px;padding:2px 10px 2px 7px;border-radius:99px;border:1.5px solid #fff;background:#e5484d;color:#fff;font:700 11px/1.5 system-ui,sans-serif;box-shadow:0 2px 8px #0005;cursor:pointer;white-space:nowrap}
+.uns-tag:hover{transform:none;border-color:#fff;box-shadow:0 2px 10px #0007}
+.uns-tag svg{width:12px;height:12px;flex:none;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.practice-group.edited .uns-tag{background:#2563eb}
+.uns-pop{position:absolute;left:0;top:calc(100% + 6px);z-index:8;width:min(330px,100%);min-width:250px;padding:12px;border-radius:14px;background:#0b1226f5;color:#eef2ff;border:1px solid #ffffff30;box-shadow:0 14px 40px #000a;font:13px/1.4 system-ui,sans-serif;white-space:normal;text-align:left}
+.uns-pop .ph{display:flex;align-items:center;gap:10px;font-weight:700}
+.uns-pop .pc{font:24px/1 "Noto Sans CJK SC","Microsoft YaHei",system-ui,sans-serif;background:#fff;color:#171717;border-radius:8px;padding:4px 8px}
+.uns-pop label{display:block;margin:9px 0 0;font-weight:650;font-size:12px}
+.uns-pop input[type=text]{display:block;margin:3px 0 0;padding:8px 10px;border-radius:10px;font-size:13px}
+.uns-pop input.bad{border-color:#ef4444;box-shadow:0 0 0 3px #ef444433}
+.uns-pop .pr{display:flex;gap:7px;margin-top:11px;justify-content:flex-end;flex-wrap:wrap}
+.uns-pop .pb{padding:7px 12px;font-size:12.5px;border-radius:11px}
+.wm{position:absolute;left:1.4%;right:1.4%;bottom:.8%;z-index:5;display:none;flex-direction:row;justify-content:space-between;align-items:flex-end;font:400 calc(8 * 100cqw / 794)/1.25 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#b3b8c2;opacity:.6;white-space:nowrap;pointer-events:none;user-select:none;-webkit-user-select:none}
+.capturing .wm{display:flex}
+.wm a{color:inherit;text-decoration:none;pointer-events:auto}
+#pages:not([data-tool=select]) .wm a{pointer-events:none}
+/* editor */
+.editor{border-radius:26px;padding:18px;animation:rise .8s .3s both}
+.editor h2{font-size:17px;margin:0 0 12px}
+.ed-tools{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.ed-tool{display:flex;align-items:center;gap:8px;padding:9px 10px;font-size:13px;border-radius:13px;justify-content:flex-start}
+.ed-tool svg,.ed-act svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ed-tool.active,.ed-fmt button.on{border-color:var(--accent);background:linear-gradient(145deg,#8fa2ff55,#5b6cff30);box-shadow:0 0 0 2px #8fa2ff2e,0 6px 20px #5b6cff55}
+.ed-opts{display:flex;flex-direction:column;margin-top:6px}
+.ed-hint{margin:8px 0 0;font-size:12px;color:var(--muted);line-height:1.5}
+.ed-sw{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-top:2px}
+.ed-sw button.sw{width:24px;height:24px;padding:0;border-radius:50%;border:2px solid #ffffff55;box-shadow:none}
+.ed-sw button.sw.on{border-color:#fff;box-shadow:0 0 0 2px var(--accent)}
+.ed-sw input[type=color]{width:34px;height:28px;padding:0;border:1px solid #ffffff55;border-radius:9px;background:none;cursor:pointer}
+.ed-fmt{display:flex;gap:7px;margin-top:8px}
+.ed-fmt button{flex:1;padding:7px;font-size:15px}
+.ed-acts{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:12px}
+.ed-act{display:flex;align-items:center;justify-content:center;gap:6px;padding:8px 6px;font-size:12px}
+.ed-acts .wide{grid-column:1/-1}
+/* layer on each page */
+.ed-layer{position:absolute;inset:0;z-index:4;container-type:inline-size;overflow:hidden;border-radius:inherit}
+#pages[data-tool=select] .ed-layer{pointer-events:none}
+#pages[data-tool=pen] .ed-layer,#pages[data-tool=rect] .ed-layer{cursor:crosshair}
+#pages[data-tool=text] .ed-layer{cursor:text}
+#pages[data-tool=eraser] .ed-layer{cursor:none}
+.ed-obj{position:absolute;pointer-events:none}
+.ed-obj svg{display:block;width:100%;height:100%;overflow:visible}
+.ed-text{white-space:pre;line-height:1.25;width:max-content;font-family:"Noto Sans CJK SC","Microsoft YaHei",system-ui,sans-serif}
+.ed-text.editing{pointer-events:auto;outline:1.5px solid var(--accent);outline-offset:3px;cursor:text;min-width:.6em;min-height:1.25em;user-select:text;-webkit-user-select:text}
+.ed-sel{position:absolute;border:1.5px dashed #5b6cff;pointer-events:none;box-shadow:0 0 0 1px #fff9}
+.ed-handle{position:absolute;width:12px;height:12px;background:#fff;border:2px solid #5b6cff;border-radius:3px;pointer-events:auto;touch-action:none}
+.ed-handle[data-h=nw]{left:-7px;top:-7px;cursor:nwse-resize}
+.ed-handle[data-h=ne]{right:-7px;top:-7px;cursor:nesw-resize}
+.ed-handle[data-h=sw]{left:-7px;bottom:-7px;cursor:nesw-resize}
+.ed-handle[data-h=se]{right:-7px;bottom:-7px;cursor:nwse-resize}
+.ed-ring{position:absolute;pointer-events:none;border:1.5px solid #222;background:#ffffff80;border-radius:50%;transform:translate(-50%,-50%);display:none}
+/* save dialog */
+.modal{position:fixed;inset:0;z-index:80;display:grid;place-items:center;background:#02050dcc;padding:18px}
+.modal-card{width:min(420px,100%);border-radius:22px;padding:22px}
+.modal-card h3{margin:0 0 4px;font-size:18px}
+.modal .actions{margin-top:16px;justify-content:flex-end}
+.primary{border-color:var(--accent);background:linear-gradient(145deg,#8fa2ff66,#5b6cff40)}
+/* layout: three columns on wide screens */
+.preview-wrap{order:0}
+@media(min-width:1700px){main{max-width:1880px;grid-template-columns:auto minmax(0,1fr) 262px}.editor{position:sticky;top:16px}}
+@media(max-width:1699px){
+ .editor .ed-body{display:flex;flex-wrap:wrap;gap:14px 26px;align-items:flex-start}
+ .editor .ed-tools{display:flex;flex-wrap:wrap}
+ .editor .ed-opts{flex:1 1 300px;margin:0;min-width:240px}
+ .editor .ed-acts{display:flex;flex-wrap:wrap;margin:0}
+ .editor .ed-acts .wide{grid-column:auto}
+}
+@media(min-width:1400px) and (max-width:1699px){.settings{grid-row:1/span 2}.editor{grid-column:2;grid-row:1}.preview-wrap{grid-column:2;grid-row:2}}
+@media(max-width:1399px){.editor{order:1}.preview-wrap{order:2}}
+.capturing .row-del,.capturing .ed-sel,.capturing .ed-ring,.capturing .ed-handle,.capturing .uns-tag,.capturing .uns-pop{display:none!important}
+.capturing .practice-group.unsup,.capturing .practice-group.edited{outline:0}
+@media print{
+ .wm{display:flex!important}
+ .editor,.modal,.row-del,.ed-sel,.ed-ring,.ed-handle,.uns-tag,.uns-pop{display:none!important}
+ .practice-group.unsup,.practice-group.edited{outline:0!important}
+ .practice-group.spread{gap:2.2mm}.practice-group.joined{gap:1.5mm}
+}
+</style>
+</head>
+<body>
+<div class="paper measure" id="measure" aria-hidden="true"></div>
+<div class="bg fx" aria-hidden="true"><i></i><i></i><i></i></div>
+<header>
+<a class="tt top" href="https://www.tiktok.com/@xvq.live" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg><span>@xvq.live</span></a>
+<div class="language" aria-label="Language">
+<button id="enBtn" class="active" type="button" aria-label="English" title="English">
+<svg class="flag" viewBox="0 0 60 36" aria-hidden="true"><rect width="60" height="36" fill="#244477"></rect><path d="M0 0L60 36M60 0L0 36" stroke="#fff" stroke-width="9"></path><path d="M0 0L60 36M60 0L0 36" stroke="#c8102e" stroke-width="4"></path><path d="M30 0V36M0 18H60" stroke="#fff" stroke-width="13"></path><path d="M30 0V36M0 18H60" stroke="#c8102e" stroke-width="7"></path></svg><span>EN</span></button>
+<button id="plBtn" type="button" aria-label="Polski" title="Polski">
+<svg class="flag" viewBox="0 0 60 36" aria-hidden="true"><rect width="60" height="18" fill="#fff"></rect><rect y="18" width="60" height="18" fill="#dc143c"></rect></svg><span>PL</span></button>
+</div>
+<h1 data-i18n="title">Chinese Character Writing Sheet Generator</h1>
+<p data-i18n="subtitle">Create printable practice sheets for Chinese characters.</p>
+<button type="button" id="howBtn" class="how"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.4 2.3c-.7.3-1 .9-1 1.6M12 17h.01"/></svg><span data-l="en">How to use the generator</span><span data-l="pl">Jak używać generatora</span></button>
+</header>
+<main>
+<div class="settings">
+<section class="panel glass controls">
+<label for="chars" data-i18n="characters">Chinese characters</label>
+<textarea id="chars" placeholder="e.g. 你好
+中国
+学习">你好
+中国
+学习</textarea>
+<div class="tpl-io">
+<button type="button" id="tplSave"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg><span data-i18n="saveTpl">Save template</span></button>
+<button type="button" id="tplUpload"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V5M7 9l5-5 5 5M5 20h14"/></svg><span data-i18n="uploadTpl">Upload template</span></button>
+</div>
+<input type="file" id="tplFile" accept=".txt,text/plain" hidden>
+<div class="hint" id="tplMsg" aria-live="polite"></div>
+<div class="hint" data-i18n="charactersHint">Enter characters or words. Each character gets its own practice row.</div>
+<div class="uns-box" id="unsBox" hidden>
+<div class="uns-head"><span data-i18n="unsTitle">Unsupported characters</span><b id="unsCount">0</b></div>
+<div class="uns-grid" id="unsGrid"></div>
+<div class="hint" data-i18n="unsHint">No pinyin or translation is available for these characters.</div>
+</div>
+<div class="uns-box ed" id="edBox" hidden>
+<div class="uns-head"><span data-i18n="cuBoxEdited">Edited characters</span><b id="edCount">0</b></div>
+<div class="uns-grid" id="edGrid"></div>
+<div class="hint" data-i18n="cuEditedHint">Pinyin and translation entered by you in the preview.</div>
+</div>
+<button type="button" id="cleanBtn" data-i18n="cleanBtn" style="width:100%;margin-top:10px" hidden>Remove unsupported characters</button>
+<div class="hint" id="cleanMsg" aria-live="polite"></div>
+<div class="hint" data-i18n="tplLabel" style="margin-top:10px">Ready-made templates</div>
+<div class="actions" style="margin-top:6px"><button type="button" class="tplBtn" data-tpl="basic" data-i18n="tplBasic" style="padding:6px 10px;font-size:12px">Basics</button><button type="button" class="tplBtn" data-tpl="numbers" data-i18n="tplNumbers" style="padding:6px 10px;font-size:12px">Numbers</button><button type="button" class="tplBtn" data-tpl="family" data-i18n="tplFamily" style="padding:6px 10px;font-size:12px">Family</button></div>
+<div class="actions" style="margin-top:6px"><button type="button" class="tplBtn" data-tpl="food" data-i18n="tplFood" style="padding:6px 10px;font-size:12px">Food</button><button type="button" class="tplBtn" data-tpl="actions" data-i18n="tplActions" style="padding:6px 10px;font-size:12px">Verbs</button><button type="button" class="tplBtn" data-tpl="time" data-i18n="tplTime" style="padding:6px 10px;font-size:12px">Time</button></div>
+<div class="actions" style="margin-top:6px"><button type="button" class="tplBtn" data-tpl="body" data-i18n="tplBody" style="padding:6px 10px;font-size:12px">Body</button><button type="button" class="tplBtn" data-tpl="places" data-i18n="tplPlaces" style="padding:6px 10px;font-size:12px">Places</button><button type="button" class="tplBtn" data-tpl="nature" data-i18n="tplNature" style="padding:6px 10px;font-size:12px">Nature</button></div>
+
+<div class="setting-option">
+<label class="check-option" for="showTitle"><input id="showTitle" type="checkbox" checked> <span data-i18n="showTitle">Show sheet title</span></label>
+<input id="titleText" type="text" maxlength="80" autocomplete="off">
+</div>
+<div class="setting-option">
+<label data-i18n="nameField" style="margin-top:0">Name field</label>
+<div class="seg" role="group">
+<button type="button" class="active" data-name="none" data-i18n="nameNone">None</button>
+<button type="button" data-name="name" data-i18n="nameOnly">Name</button>
+<button type="button" data-name="class" data-i18n="nameClass">Name and class</button>
+</div>
+</div>
+</section>
+<section class="panel glass controls">
+<div class="setting-option">
+<label class="check-option" for="showInfo"><input id="showInfo" type="checkbox"> <span data-i18n="showInfo">Show pinyin and translation above each row</span></label>
+</div>
+<div class="slider-block setting-option" id="infoSizeBox" hidden>
+<div class="slider-head"><label for="infoSize" data-i18n="infoSizeLabel">Pinyin and translation size</label><span class="value" id="infoSizeVal">12</span></div>
+<input id="infoSize" type="range" min="8" max="24" value="12">
+<div class="range-ends"><span data-i18n="small">Small</span><span data-i18n="large">Large</span></div>
+</div>
+<div class="setting-option">
+<label class="check-option" for="black"><input id="black" type="checkbox" checked> <span data-i18n="blackLabel">Black model characters</span><span class="setting-visual cell-visual" aria-hidden="true"><span class="mini-cell">你</span></span></label>
+</div>
+<div class="setting-option">
+<label class="check-option" for="fill"><input id="fill" type="checkbox"> <span data-i18n="fillLabel">Fill the rest of the sheet with empty cells</span></label>
+</div>
+<div class="slider-block setting-option">
+<div class="slider-head"><label for="gray" data-i18n="grayLabel">Gray tracing characters</label><div class="setting-visual cell-visual" aria-hidden="true"><span class="mini-cell gray-char">你</span></div><span class="value" id="grayVal">3</span></div>
+<input id="gray" type="range" min="0" max="8" value="3">
+<div class="range-ends"><span data-i18n="none">None</span><span data-i18n="many">Many</span></div>
+</div>
+<div class="slider-block setting-option">
+<div class="slider-head"><label for="blank" data-i18n="blankLabel">Empty practice cells</label><div class="setting-visual cell-visual" aria-hidden="true"><span class="mini-cell empty-char"></span></div><span class="value" id="blankVal">6</span></div>
+<input id="blank" type="range" min="1" max="12" value="6">
+<div class="range-ends"><span data-i18n="few">Few</span><span data-i18n="many">Many</span></div>
+</div>
+<div class="slider-block setting-option">
+<div class="slider-head"><label for="repeats" data-i18n="repeatLabel">Number of practice rows</label><div class="setting-visual repeat-visual" aria-hidden="true"><svg viewBox="0 0 42 28" role="img"><rect x="1" y="1" width="12" height="12" rx="1"/><rect x="15" y="1" width="12" height="12" rx="1"/><rect x="29" y="1" width="12" height="12" rx="1"/><rect x="1" y="15" width="12" height="12" rx="1"/><rect x="15" y="15" width="12" height="12" rx="1"/><rect x="29" y="15" width="12" height="12" rx="1"/></svg></div><span class="value" id="repeatsVal">1</span></div>
+<input id="repeats" type="range" min="1" max="6" value="1">
+<div class="range-ends"><span>1</span><span>6</span></div>
+</div>
+<div class="ratio" id="ratioText" aria-live="polite">Per row: 1 black · 3 gray · 6 empty cells (10 total).</div>
+
+<label data-i18n="gridType">Grid type</label>
+<div class="grid-options" role="group" aria-label="Grid type">
+ <button type="button" class="grid-choice active" data-style="grid" aria-label="Plus" aria-pressed="true"><span class="grid-sample tianzi" aria-hidden="true"></span></button>
+ <button type="button" class="grid-choice" data-style="mizi" aria-label="X" aria-pressed="false"><span class="grid-sample mizi" aria-hidden="true"></span></button>
+ <button type="button" class="grid-choice" data-style="huimi" aria-label="Plus and X" aria-pressed="false"><span class="grid-sample huimi" aria-hidden="true"></span></button>
+</div>
+<select id="style" aria-hidden="true" tabindex="-1" style="display:none"><option value="grid"></option><option value="mizi"></option><option value="huimi"></option></select>
+<p class="hint" data-i18n="printHint">Character size automatically fits each cell. The sheet is formatted for A4 printing.</p>
+</section>
+</div>
+<section class="preview-wrap">
+<div class="preview-top glass">
+<h2 data-i18n="preview">Sheet preview</h2>
+<div class="actions">
+<button class="secondary" id="pdf" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg><span data-i18n="pdf">Download PDF</span></button>
+<button class="secondary" id="png" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="M20 16l-4.5-4.5L8 19"/></svg><span data-i18n="png">Download PNG</span></button>
+<button class="secondary" id="print" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V4h10v5M7 17H5a1 1 0 0 1-1-1v-5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v5a1 1 0 0 1-1 1h-2M7 14h10v6H7z"/></svg><span data-i18n="print">Print</span></button>
+</div>
+</div>
+<div class="preview-body">
+<div class="stage">
+<div id="pages"></div>
+<div class="pager glass">
+<button type="button" id="prevPage" aria-label="Previous page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+<span id="pageLabel"></span>
+<button type="button" id="nextPage" aria-label="Next page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+</div>
+</div>
+<aside class="thumbs" id="thumbs" aria-label="Pages"></aside>
+</div>
+</section>
+<aside class="panel glass editor" id="editor" aria-label="Sheet editor">
+<h2 data-i18n="edTitle">Sheet editor</h2>
+<div class="ed-body">
+<div class="ed-tools" role="group">
+<button type="button" class="ed-tool active" data-tool="select" data-i18n-title="toolSelect" title="Select"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l14 7-6 2-2 6z"/></svg><span data-i18n="toolSelect">Select</span></button>
+<button type="button" class="ed-tool" data-tool="pen" data-i18n-title="toolPen" title="Pen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg><span data-i18n="toolPen">Pen</span></button>
+<button type="button" class="ed-tool" data-tool="text" data-i18n-title="toolText" title="Text"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7V4h16v3M9 20h6M12 4v16"/></svg><span data-i18n="toolText">Text</span></button>
+<button type="button" class="ed-tool" data-tool="rect" data-i18n-title="toolRect" title="Rectangle"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="6" width="16" height="12" rx="1"/></svg><span data-i18n="toolRect">Rectangle</span></button>
+<button type="button" class="ed-tool" data-tool="eraser" data-i18n-title="toolEraser" title="Eraser"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 21h13M5.5 13.5l7-7a2 2 0 012.8 0l3.2 3.2a2 2 0 010 2.8L11 19H8l-2.5-2.5a2 2 0 010-3z"/></svg><span data-i18n="toolEraser">Eraser</span></button>
+</div>
+<div class="ed-opts">
+<p class="ed-hint" id="edHint" data-i18n="edHint">Pick a tool and draw on the sheet.</p>
+<div class="setting-option" data-for="pen text rect" hidden><label data-i18n="edColor" style="margin-top:0">Color</label>
+<div class="ed-sw" id="edSw"><button type="button" class="sw" data-c="#e11d48" title="#e11d48" style="background:#e11d48"></button><button type="button" class="sw" data-c="#f59e0b" title="#f59e0b" style="background:#f59e0b"></button><button type="button" class="sw" data-c="#16a34a" title="#16a34a" style="background:#16a34a"></button><button type="button" class="sw" data-c="#2563eb" title="#2563eb" style="background:#2563eb"></button><button type="button" class="sw" data-c="#7c3aed" title="#7c3aed" style="background:#7c3aed"></button><button type="button" class="sw" data-c="#111111" title="#111111" style="background:#111111"></button><input type="color" id="edColor" value="#e11d48" aria-label="Color"></div></div>
+<div class="setting-option" data-for="pen" hidden><div class="slider-head"><label for="edPen" data-i18n="edPenSize">Pen size</label><span class="value" id="edPenVal">3</span></div><input id="edPen" type="range" min="1" max="24" value="3"></div>
+<div class="setting-option" data-for="text" hidden><div class="slider-head"><label for="edFs" data-i18n="edTextSize">Text size</label><span class="value" id="edFsVal">26</span></div><input id="edFs" type="range" min="10" max="120" value="26">
+<div class="ed-fmt"><button type="button" id="edBold" data-i18n-title="edBold" title="Bold" style="font-weight:900">B</button><button type="button" id="edItalic" data-i18n-title="edItalic" title="Italic" style="font-style:italic;font-family:Georgia,serif">I</button></div></div>
+<div class="setting-option" data-for="rect" hidden><div class="slider-head"><label for="edRw" data-i18n="edRectW">Border width</label><span class="value" id="edRwVal">3</span></div><input id="edRw" type="range" min="1" max="14" value="3">
+<label class="check-option" for="edFill" style="margin-top:10px"><input id="edFill" type="checkbox"> <span data-i18n="edFill">Fill (highlight)</span></label></div>
+<div class="setting-option" data-for="eraser" hidden><div class="slider-head"><label for="edEr" data-i18n="edEraserSize">Eraser size</label><span class="value" id="edErVal">16</span></div><input id="edEr" type="range" min="6" max="60" value="16"></div>
+</div>
+<div class="ed-acts">
+<button type="button" class="ed-act" id="edUndo" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 010 12h-3"/></svg><span data-i18n="edUndo">Undo</span></button>
+<button type="button" class="ed-act" id="edRedo" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14l5-5-5-5M20 9H10a6 6 0 000 12h3"/></svg><span data-i18n="edRedo">Redo</span></button>
+<button type="button" class="ed-act wide" id="edDel" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg><span data-i18n="edDelete">Delete selected</span></button>
+<button type="button" class="ed-act wide" id="edClear"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M10 11v6M14 11v6M5 6l1 14h12l1-14"/></svg><span data-i18n="edClear">Clear this sheet</span></button>
+</div>
+</div>
+</aside>
+</main>
+<section id="guide" class="guide" hidden>
+<div><button type="button" class="back" data-back><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><span data-l="en">Back to the generator</span><span data-l="pl">Wróć do generatora</span></button></div>
+<article class="glass gcard"><div><h3><span class="gnum">1</span><span data-l="en">Enter characters</span><span data-l="pl">Wpisz znaki</span></h3><p data-l="en">Type Chinese characters or words in the first box, one per line or separated by spaces or commas. Known words stay together in one row (你好), anything else is split into single characters. Duplicates are removed.</p><p data-l="pl">Wpisz chińskie znaki lub słowa w pierwszym polu: po jednym w wierszu albo oddzielone spacją lub przecinkiem. Znane słowa zostają razem w jednym rzędzie (你好), pozostałe są dzielone na pojedyncze znaki. Powtórzenia są usuwane.</p></div><div><div class="mock">你好<br>中国<br>学习</div></div></article>
+<article class="glass gcard"><div><h3><span class="gnum">2</span><span data-l="en">Title and name field</span><span data-l="pl">Tytuł i pole na imię</span></h3><p data-l="en">Switch the title on or off and type your own. It also becomes the file name of the downloaded PDF. The name field can be hidden, show a name line, or a name and class line.</p><p data-l="pl">Włącz lub wyłącz tytuł i wpisz własny. Stanie się też nazwą pobranego pliku PDF. Pole na imię można ukryć, pokazać samo imię albo imię i klasę.</p></div><div><div class="demo"><div class="sheet-title"><strong>汉字书写练习</strong><span class="name-line">Name: ____________  Class: ______</span></div></div></div></article>
+<article class="glass gcard"><div><h3><span class="gnum">3</span><span data-l="en">Build a practice row</span><span data-l="pl">Zbuduj wiersz ćwiczeń</span></h3><p data-l="en">Every row has a black model character, gray characters to trace and empty cells for free writing. Use the checkbox and the sliders to set how many of each there are and how many rows each character gets. The summary under the sliders shows the totals.</p><p data-l="pl">Każdy wiersz ma czarny znak wzorcowy, szare znaki do obrysowania i puste kratki do pisania. Pole wyboru i suwaki ustawiają, ile jest czego i ile wierszy dostaje każdy znak. Podsumowanie pod suwakami pokazuje sumy.</p></div><div><div class="demo" data-demo="row"></div><div class="legend"><span><span class="mini-cell">你</span><span data-l="en">black model</span><span data-l="pl">czarny wzór</span></span><span><span class="mini-cell gray-char">你</span><span data-l="en">gray tracing</span><span data-l="pl">szary do obrysowania</span></span><span><span class="mini-cell empty-char"></span><span data-l="en">empty</span><span data-l="pl">pusta</span></span></div></div></article>
+<article class="glass gcard"><div><h3><span class="gnum">4</span><span data-l="en">Pick a grid</span><span data-l="pl">Wybierz kratkę</span></h3><p data-l="en">There are three grid styles: a plus, an X, or a plus and an X laid over each other.</p><p data-l="pl">Są trzy rodzaje kratek: sam plus, sam X albo plus i X nałożone na siebie.</p></div><div><div class="demo" data-demo="grids"></div></div></article>
+<article class="glass gcard"><div><h3><span class="gnum">5</span><span data-l="en">Extra options</span><span data-l="pl">Dodatkowe opcje</span></h3><p data-l="en">Pinyin and translation shows the reading and meaning above each row. Fill the rest of the sheet adds empty rows with the chosen grid until the A4 page is full. It is off by default. With pinyin on, an extra slider sets the size of the small text. When a character has several practice rows, the pinyin is shown once, above the first row.</p><p data-l="pl">Pinyin i tłumaczenie pokazuje wymowę i znaczenie nad każdym wierszem. Wypełnienie reszty arkusza dodaje puste wiersze z wybraną kratką, aż strona A4 będzie pełna. Domyślnie jest wyłączone. Gdy pinyin jest włączony, dodatkowy suwak ustawia rozmiar małego tekstu. Gdy znak ma kilka wierszy ćwiczeń, pinyin jest pokazany jeden raz, nad pierwszym wierszem.</p></div><div><div class="demo"><div class="row-info"><span class="pinyin">nǐ hǎo</span><span class="meaning">hello</span></div><div class="practice-row" data-demo="info" style="margin-top:6px"></div></div></div></article>
+<article class="glass gcard solo"><div><h3><span class="gnum">6</span><span data-l="en">Many sheets</span><span data-l="pl">Wiele arkuszy</span></h3><p data-l="en">When there are too many rows for one sheet, more A4 sheets are added automatically and a row that does not fit moves to the next sheet. Use the arrows under the preview or click a small numbered preview on its right to switch sheets. Download PDF and Print include all sheets.</p><p data-l="pl">Gdy wierszy jest za dużo na jeden arkusz, automatycznie dodawane są kolejne arkusze A4, a wiersz, który się nie mieści, przechodzi na następny. Strzałki pod podglądem lub małe ponumerowane podglądy po jego prawej stronie przełączają arkusze. Pobierz PDF i Drukuj obejmują wszystkie arkusze.</p></div></article>
+<article class="glass gcard solo"><div><h3><span class="gnum">7</span><span data-l="en">Print or save</span><span data-l="pl">Drukuj lub zapisz</span></h3><p data-l="en">Download PDF saves the sheet as a PDF named after your title. Print opens the print dialog: choose A4 and no margins. The EN and PL buttons at the top switch the language.</p><p data-l="pl">Pobierz PDF zapisuje arkusz jako plik PDF nazwany tak jak Twój tytuł. Drukuj otwiera okno drukowania: wybierz A4 i brak marginesów. Przyciski EN i PL na górze zmieniają język.</p></div></article>
+<article class="glass gcard solo"><div><h3><span class="gnum">8</span><span data-l="en">Unsupported characters and deleting rows</span><span data-l="pl">Nieobsługiwane znaki i usuwanie wierszy</span></h3><p data-l="en">A character with no pinyin or translation appears in a small box under the text field. Remove one with its X, or use Remove unsupported characters to clear them all (that button only shows up when there is something to remove). On the right of the preview, a small page marked with a red exclamation mark contains such a character. In the preview such a row has a red frame and a red tag: click the tag and type the pinyin and the translation yourself (only unsupported characters can be filled in). The character becomes Edited: it gets a blue check mark and a blue frame instead of the red one, and its small page on the right gets a blue check mark too. You can also delete any row straight from the preview: point at it and click the red X on the right side of the row.</p><p data-l="pl">Znak bez pinyin lub tłumaczenia pojawia się w małym oknie pod polem tekstowym. Usuniesz go przyciskiem X albo przyciskiem Usuń nieobsługiwane znaki, który pokazuje się tylko wtedy, gdy jest co usuwać. Po prawej stronie podglądu mała strona z czerwonym wykrzyknikiem zawiera taki znak. W podglądzie taki wiersz ma czerwoną ramkę i czerwoną etykietę: kliknij etykietę i wpisz samodzielnie pinyin oraz tłumaczenie (uzupełnić można tylko nieobsługiwane znaki). Znak staje się Edytowany: dostaje niebieski ptaszek i niebieską ramkę zamiast czerwonej, a jego mała strona po prawej też dostaje niebieski ptaszek. Każdy wiersz możesz też usunąć prosto z podglądu: wskaż go i kliknij czerwone X po prawej stronie wiersza.</p></div></article>
+<article class="glass gcard solo"><div><h3><span class="gnum">9</span><span data-l="en">Sheet editor</span><span data-l="pl">Edytor arkusza</span></h3><p data-l="en">The editor on the far right has a pen (size and color), text (size, bold, italic), rectangles and an eraser. Choose Select to click any object, drag it around the sheet or drag a corner of its frame to resize it. Double-click a text to edit it. Delete removes the selected object. The chosen tool stays active after you draw; switch to Select to move objects. Everything you add is included in print and PDF.</p><p data-l="pl">Edytor po prawej stronie ma pisak (rozmiar i kolor), tekst (rozmiar, pogrubienie, kursywa), prostokąty i gumkę. Wybierz Zaznacz, aby kliknąć dowolny obiekt, przesunąć go po arkuszu albo przeciągnąć róg ramki i zmienić rozmiar. Dwuklik na tekście pozwala go edytować. Delete usuwa zaznaczony obiekt. Wybrane narzędzie pozostaje aktywne po narysowaniu; aby przesuwać obiekty, wybierz Zaznacz. Wszystko, co dodasz, trafia do druku i PDF.</p></div></article>
+<article class="glass gcard solo"><div><h3><span class="gnum">10</span><span data-l="en">Save and upload templates</span><span data-l="pl">Zapisywanie i wczytywanie szablonów</span></h3><p data-l="en">Save template downloads your characters, settings and drawings as a .txt file with a name you choose. Upload template opens a file picker that shows only .txt files and restores everything.</p><p data-l="pl">Zapisz szablon pobiera Twoje znaki, ustawienia i rysunki jako plik .txt o wybranej nazwie. Wczytaj szablon otwiera okno wyboru pliku, które pokazuje tylko pliki .txt, i przywraca wszystko.</p></div></article>
+<div><button type="button" class="back" data-back><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><span data-l="en">Back to the generator</span><span data-l="pl">Wróć do generatora</span></button></div>
+</section>
+<footer>
+<p class="beta" data-i18n="betaNote">Beta version: errors may occur, and the site is being improved.</p>
+<p class="credits"><span><span data-i18n="createdBy">Created by</span> <strong>Vauverq</strong></span><span class="ai" data-i18n="aiNote">made with ChatGPT and Claude</span></p>
+<a class="tt" href="https://www.tiktok.com/@xvq.live" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg><span>@xvq.live</span></a>
+</footer>
+<div class="modal" id="saveModal" role="dialog" aria-modal="true" aria-labelledby="saveTplTitle" hidden>
+<div class="modal-card glass">
+<h3 id="saveTplTitle" data-i18n="saveTplTitle">Save template</h3>
+<label for="tplName" data-i18n="tplNameLabel">Template name</label>
+<input id="tplName" type="text" maxlength="60" autocomplete="off">
+<div class="hint">.txt</div>
+<div class="actions"><button type="button" id="tplSaveCancel" data-i18n="cancel">Cancel</button><button type="button" id="tplSaveOk" class="primary" data-i18n="tplDownload">Download</button></div>
+</div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/pinyin-pro@3.26.0/dist/index.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+let lang='en',nameMode='none',cur=0,pageCount=1,lastW=794,thT,custom={};
+const translations={
+en:{title:'Chinese Character Writing Sheet Generator',subtitle:'Create printable practice sheets for Chinese characters.',settings:'Sheet settings',characters:'Chinese characters',charactersHint:'Enter characters or words. Each character gets its own practice row.',cleanBtn:'Remove unsupported characters',tplLabel:'Ready-made templates',tplBasic:'Basics',tplNumbers:'Numbers',tplFamily:'Family',grayLabel:'Gray tracing characters',blackLabel:'Black model characters',blankLabel:'Empty practice cells',repeatLabel:'Number of practice rows',none:'None',many:'Many',few:'Few',gridType:'Grid type',generate:'Update preview',showInfo:'Show pinyin and translation above each row',printHint:'Character size automatically fits each cell. The sheet is formatted for A4 printing.',preview:'Sheet preview',pdf:'Download PDF',print:'Print',sheetTitle:'汉字书写练习 · Character practice',name:'Name: ______________________________',nameClassText:'Name: ______________________  Class: ______',showTitle:'Show sheet title',fillLabel:'Fill the rest of the sheet with empty cells',page:'Page',infoSizeLabel:'Pinyin and translation size',small:'Small',large:'Large',betaNote:'Beta version: errors may occur, and the site is being improved.',createdBy:'Created by',aiNote:'made with ChatGPT and Claude',nameField:'Name field',nameNone:'None',nameOnly:'Name',nameClass:'Name and class',footer:'Practice carefully and keep each character balanced.',ratio:'Per row: {b} black · {g} gray · {e} empty cells ({t} total).',emptyMessage:'Enter at least one Chinese character.',tplFood:'Food',tplActions:'Verbs',tplTime:'Time',saveTpl:'Save template',uploadTpl:'Upload template',saveTplTitle:'Save template',tplNameLabel:'Template name',tplDownload:'Download',cancel:'Cancel',tplDefaultName:'my-template',tplSaved:'Template downloaded: {n}.txt',tplLoaded:'Template loaded: {n}',tplBad:'This file is not a valid template.',tplBig:'The file is too large.',unsTitle:'Unsupported characters',unsHint:'No pinyin or translation is available for these characters. You can fill them in on the sheet preview.',unsRemove:'Remove {c}',removeRow:'Remove this row',unsPage:'This sheet contains unsupported characters',edTitle:'Sheet editor',toolSelect:'Select',toolPen:'Pen',toolText:'Text',toolRect:'Rectangle',toolEraser:'Eraser',edColor:'Color',edPenSize:'Pen size',edTextSize:'Text size',edBold:'Bold',edItalic:'Italic',edRectW:'Border width',edFill:'Fill (highlight)',edEraserSize:'Eraser size',edUndo:'Undo',edRedo:'Redo',edDelete:'Delete selected',edClear:'Clear this sheet',edHint:'Pick a tool and draw on the sheet. With Select, click an object to move it and drag a corner of its frame to resize it. Double-click a text to edit it. Everything you add is printed.',png:'Download PNG',tplBody:'Body',tplPlaces:'Places',tplNature:'Nature',wmText:'Generator created by Vauverq',cuFill:'Add pinyin and translation',cuDone:'Edited',cuPopUns:'Unsupported character',cuPopEd:'Edited character',cuPinyin:'Pinyin',cuMeaning:'Translation',cuSave:'Save',cuReset:'Reset',cuBoxEdited:'Edited characters',cuEditedHint:'Pinyin and translation entered by you in the preview.',cuPyPh:'e.g. nǐ hǎo',cuTrPh:'e.g. hello'},
+pl:{title:'Generator arkuszy do pisania chińskich znaków',subtitle:'Twórz arkusze do ćwiczenia pisania chińskich znaków.',settings:'Ustawienia arkusza',characters:'Chińskie znaki',charactersHint:'Wpisz znaki lub słowa. Każdy znak otrzyma osobny wiersz ćwiczeń.',cleanBtn:'Usuń nieobsługiwane znaki',tplLabel:'Gotowe szablony',tplBasic:'Podstawy',tplNumbers:'Liczby',tplFamily:'Rodzina',grayLabel:'Szare znaki do obrysowywania',blackLabel:'Czarne znaki wzorcowe',blankLabel:'Puste kratki do ćwiczenia',repeatLabel:'Liczba wierszy ćwiczeń',none:'Brak',many:'Dużo',few:'Mało',gridType:'Rodzaj kratki',generate:'Odśwież podgląd',showInfo:'Pokaż pinyin i tłumaczenie nad każdym wierszem',printHint:'Rozmiar znaku automatycznie dopasowuje się do kratki. Arkusz jest przygotowany do druku A4.',preview:'Podgląd arkusza',pdf:'Pobierz PDF',print:'Drukuj',sheetTitle:'汉字书写练习 · Ćwiczenie pisania znaków',name:'Imię: ______________________________',nameClassText:'Imię: ______________________  Klasa: ______',showTitle:'Pokaż tytuł arkusza',fillLabel:'Wypełnij resztę arkusza pustymi kratkami',page:'Strona',infoSizeLabel:'Rozmiar pinyin i tłumaczenia',small:'Małe',large:'Duże',betaNote:'Wersja beta: mogą występować błędy, a strona jest ulepszana.',createdBy:'Stworzone przez',aiNote:'stworzone przy użyciu ChatGPT i Claude',nameField:'Pole na imię',nameNone:'Brak',nameOnly:'Imię',nameClass:'Imię i klasa',footer:'Pisz starannie i zachowuj proporcje każdego znaku.',ratio:'W każdym wierszu: {b} czarne · {g} szare · {e} puste kratki (łącznie {t}).',emptyMessage:'Wpisz przynajmniej jeden chiński znak.',tplFood:'Jedzenie',tplActions:'Czasowniki',tplTime:'Czas',saveTpl:'Zapisz szablon',uploadTpl:'Wczytaj szablon',saveTplTitle:'Zapisz szablon',tplNameLabel:'Nazwa szablonu',tplDownload:'Pobierz',cancel:'Anuluj',tplDefaultName:'moj-szablon',tplSaved:'Pobrano szablon: {n}.txt',tplLoaded:'Wczytano szablon: {n}',tplBad:'Ten plik nie jest poprawnym szablonem.',tplBig:'Plik jest zbyt duży.',unsTitle:'Nieobsługiwane znaki',unsHint:'Dla tych znaków brak pinyin lub tłumaczenia. Możesz je uzupełnić w podglądzie arkusza.',unsRemove:'Usuń {c}',removeRow:'Usuń ten wiersz',unsPage:'Ten arkusz zawiera nieobsługiwane znaki',edTitle:'Edytor arkusza',toolSelect:'Zaznacz',toolPen:'Pisak',toolText:'Tekst',toolRect:'Prostokąt',toolEraser:'Gumka',edColor:'Kolor',edPenSize:'Rozmiar pisaka',edTextSize:'Rozmiar tekstu',edBold:'Pogrubienie',edItalic:'Kursywa',edRectW:'Grubość obramowania',edFill:'Wypełnienie (zakreślacz)',edEraserSize:'Rozmiar gumki',edUndo:'Cofnij',edRedo:'Ponów',edDelete:'Usuń zaznaczony',edClear:'Wyczyść ten arkusz',edHint:'Wybierz narzędzie i rysuj po arkuszu. Narzędziem Zaznacz kliknij obiekt, aby go przesunąć, i przeciągnij róg ramki, aby zmienić rozmiar. Dwuklik na tekście pozwala go edytować. Wszystko, co dodasz, zostanie wydrukowane.',png:'Pobierz PNG',tplBody:'Ciało',tplPlaces:'Miejsca',tplNature:'Przyroda',wmText:'Generator stworzony przez Vauverq',cuFill:'Uzupełnij pinyin i tłumaczenie',cuDone:'Edytowane',cuPopUns:'Nieobsługiwany znak',cuPopEd:'Edytowany znak',cuPinyin:'Pinyin',cuMeaning:'Tłumaczenie',cuSave:'Zapisz',cuReset:'Przywróć',cuBoxEdited:'Edytowane znaki',cuEditedHint:'Pinyin i tłumaczenie wpisane przez Ciebie w podglądzie.',cuPyPh:'np. nǐ hǎo',cuTrPh:'np. cześć'}
+};
+function setLanguage(next){
+ lang=next;document.documentElement.lang=next;
+ $('enBtn').classList.toggle('active',next==='en');$('plBtn').classList.toggle('active',next==='pl');
+ document.querySelectorAll('[data-i18n]').forEach(el=>{const key=el.dataset.i18n;el.textContent=translations[lang][key]});
+ document.querySelectorAll('[data-i18n-title]').forEach(el=>{const v=translations[lang][el.dataset.i18nTitle];el.title=v;el.setAttribute('aria-label',v)});
+ $('chars').placeholder=next==='en'?'e.g. 你好\\n中国\\n学习':'Np. 你好\\n中国\\n学习';
+ render();
+}
+$('enBtn').addEventListener('click',()=>setLanguage('en'));
+$('plBtn').addEventListener('click',()=>setLanguage('pl'));
+const glossary={
+'你':['nǐ','you','ty'],'好':['hǎo','good; well','dobry; dobrze'],'你好':['nǐ hǎo','hello','cześć; dzień dobry'],
+'我':['wǒ','I; me','ja; mnie'],'你们':['nǐ men','you (plural)','wy; was'],'我们':['wǒ men','we; us','my; nas'],
+'他':['tā','he; him','on; jego'],'她':['tā','she; her','ona; jej'],'是':['shì','to be','być'],
+'不':['bù','not; no','nie'],'吗':['ma','question particle','partykuła pytająca'],'呢':['ne','question particle','partykuła pytająca'],
+'有':['yǒu','to have; there is','mieć; być (istnieć)'],'在':['zài','at; in; to be located','w; na; znajdować się'],
+'这':['zhè','this','ten; ta; to'],'那':['nà','that','tamten; tamta; tamto'],
+'人':['rén','person; people','człowiek; ludzie'],'大':['dà','big; large','duży'],'小':['xiǎo','small','mały'],
+'中':['zhōng','middle; China (in compounds)','środek; Chiny (w złożeniach)'],'国':['guó','country; state','kraj; państwo'],
+'中国':['zhōng guó','China','Chiny'],'汉':['hàn','Han Chinese; Chinese','Han; chiński'],'字':['zì','written character; word','znak; wyraz'],
+'汉字':['hàn zì','Chinese character(s)','znak(i) chińskie'],'书':['shū','book','książka'],'写':['xiě','to write','pisać'],
+'学习':['xué xí','to study; to learn','uczyć się'],'学':['xué','to study; to learn','uczyć się'],'生':['shēng','life; to be born; student (in compounds)','życie; rodzić się; uczeń (w złożeniach)'],
+'学生':['xué sheng','student','uczeń; student'],'老师':['lǎo shī','teacher','nauczyciel'],'老':['lǎo','old','stary'],'师':['shī','teacher; master','nauczyciel; mistrz'],
+'书写':['shū xiě','handwriting; to write','pismo odręczne; pisać'],'练习':['liàn xí','to practise; exercise','ćwiczyć; ćwiczenie'],
+'水':['shuǐ','water','woda'],'火':['huǒ','fire','ogień'],'木':['mù','wood; tree','drewno; drzewo'],'山':['shān','mountain','góra'],
+'日':['rì','sun; day','słońce; dzień'],'月':['yuè','moon; month','księżyc; miesiąc'],'天':['tiān','sky; day','niebo; dzień'],
+'明':['míng','bright; clear','jasny'],'明天':['míng tiān','tomorrow','jutro'],'今天':['jīn tiān','today','dzisiaj'],
+'再见':['zài jiàn','goodbye','do widzenia'],'谢谢':['xiè xie','thank you','dziękuję'],'请':['qǐng','please; to invite','proszę; zapraszać'],
+'对':['duì','correct; right; towards','poprawny; zgadzać się; wobec'],'再':['zài','again','znowu'],'见':['jiàn','to see; to meet','widzieć; spotkać'],
+'家':['jiā','home; family','dom; rodzina'],'爱':['ài','to love; love','kochać; miłość'],'猫':['māo','cat','kot'],'狗':['gǒu','dog','pies'],
+'吃':['chī','to eat','jeść'],'喝':['hē','to drink','pić'],'饭':['fàn','meal; cooked rice','posiłek; ugotowany ryż'],
+'朋友':['péng you','friend','przyjaciel; znajomy'],'朋友们':['péng you men','friends','przyjaciele; znajomi'],
+'学校':['xué xiào','school','szkoła'],'电脑':['diàn nǎo','computer','komputer'],'手机':['shǒu jī','mobile phone','telefon komórkowy'],
+'钱':['qián','money','pieniądze'],'多少':['duō shao','how many; how much','ile'],'什么':['shén me','what','co; jaki'],
+'时候':['shí hou','time; moment','czas; chwila'],'现在':['xiàn zài','now','teraz'],'名字':['míng zi','name','imię; nazwa'],
+'叫':['jiào','to be called; to call','nazywać się; wołać'],'叫做':['jiào zuò','to be called; to be known as','nazywać się'],
+'工作':['gōng zuò','work; job','praca'],'喜欢':['xǐ huan','to like','lubić'],'想':['xiǎng','to think; to want','myśleć; chcieć'],
+'去':['qù','to go','iść; jechać'],'来':['lái','to come','przychodzić; przyjeżdżać'],'看':['kàn','to look; to watch; to read','patrzeć; oglądać; czytać'],
+'听':['tīng','to listen','słuchać'],'说':['shuō','to speak; to say','mówić'],'读':['dú','to read','czytać'],
+'一':['yī','one','jeden'],'二':['èr','two','dwa'],'三':['sān','three','trzy'],'四':['sì','four','cztery'],'五':['wǔ','five','pięć'],
+'六':['liù','six','sześć'],'七':['qī','seven','siedem'],'八':['bā','eight','osiem'],'九':['jiǔ','nine','dziewięć'],'十':['shí','ten','dziesięć']
+};
+/* Extra vocabulary: HSK 1 (format: word|pinyin|English|Polski). Existing entries above are kept. */
+const HSK_DATA=`八|bā|eight|osiem
+爸爸|bà ba|father; dad|tata; ojciec
+杯子|bēi zi|cup; glass|kubek; szklanka
+北京|běi jīng|Beijing|Pekin
+本|běn|measure word for books|licznik do książek
+不客气|bú kè qi|you're welcome|nie ma za co
+菜|cài|dish; vegetable|danie; warzywo
+茶|chá|tea|herbata
+出租车|chū zū chē|taxi|taksówka
+打电话|dǎ diàn huà|to make a phone call|dzwonić
+的|de|possessive particle|partykuła dzierżawcza
+点|diǎn|o'clock; point; a little|godzina; punkt; trochę
+电视|diàn shì|television|telewizja
+电影|diàn yǐng|movie; film|film
+东西|dōng xi|thing; stuff|rzecz; coś
+都|dōu|all; both|wszyscy; oba; wszystko
+对不起|duì bu qǐ|sorry|przepraszam
+多|duō|many; much|dużo; wiele
+儿子|ér zi|son|syn
+饭店|fàn diàn|restaurant; hotel|restauracja; hotel
+飞机|fēi jī|airplane|samolot
+分钟|fēn zhōng|minute|minuta
+高兴|gāo xìng|happy; glad|zadowolony; szczęśliwy
+个|gè|general measure word|uniwersalny licznik
+汉语|hàn yǔ|Chinese language|język chiński
+号|hào|number; day of the month|numer; dzień miesiąca
+和|hé|and; with|i; z
+很|hěn|very|bardzo
+后面|hòu miàn|behind; back|z tyłu; za
+回|huí|to return|wracać
+会|huì|can; to know how to; will|umieć; potrafić; będzie
+几|jǐ|how many (small number)|ile (o małej liczbie)
+开|kāi|to open; to drive; to start|otwierać; prowadzić; włączać
+看见|kàn jiàn|to see|zobaczyć; ujrzeć
+块|kuài|piece; yuan|kawałek; juan
+了|le|particle of completed action|partykuła dokonania
+冷|lěng|cold|zimny
+里|lǐ|inside|wewnątrz; w
+妈妈|mā ma|mom; mother|mama; matka
+买|mǎi|to buy|kupować
+没关系|méi guān xi|it doesn't matter|nic nie szkodzi
+没有|méi yǒu|not have; there is not|nie mieć; nie ma
+米饭|mǐ fàn|cooked rice|ugotowany ryż
+哪|nǎ|which|który
+哪儿|nǎr|where|gdzie
+能|néng|can; to be able to|móc; być w stanie
+年|nián|year|rok
+女儿|nǚ ér|daughter|córka
+漂亮|piào liang|pretty; beautiful|ładny; piękny
+苹果|píng guǒ|apple|jabłko
+前面|qián miàn|front; in front of|z przodu; przed
+热|rè|hot|gorący
+认识|rèn shi|to know (someone); to recognize|znać; poznać
+商店|shāng diàn|shop; store|sklep
+上|shàng|up; above; to go up|góra; na; wchodzić
+上午|shàng wǔ|morning|przedpołudnie
+少|shǎo|few; little|mało
+谁|shéi|who|kto
+水果|shuǐ guǒ|fruit|owoce
+睡觉|shuì jiào|to sleep|spać
+岁|suì|years old|lat (wiek)
+太|tài|too; extremely|zbyt; bardzo
+天气|tiān qì|weather|pogoda
+同学|tóng xué|classmate|kolega z klasy
+喂|wéi|hello (on the phone)|halo
+下|xià|down; below; to go down|dół; pod; schodzić
+下午|xià wǔ|afternoon|popołudnie
+下雨|xià yǔ|to rain|padać (o deszczu)
+先生|xiān sheng|Mr.; sir; husband|pan; mąż
+小姐|xiǎo jie|Miss; young lady|panna; pani
+些|xiē|some; a few|kilka; trochę
+星期|xīng qī|week|tydzień
+一点儿|yì diǎnr|a little|trochę
+衣服|yī fu|clothes|ubranie
+医生|yī shēng|doctor|lekarz
+医院|yī yuàn|hospital|szpital
+椅子|yǐ zi|chair|krzesło
+怎么|zěn me|how|jak
+怎么样|zěn me yàng|how about; how is it|jak; co powiesz na
+中午|zhōng wǔ|noon|południe
+住|zhù|to live; to stay|mieszkać; zatrzymać się
+桌子|zhuō zi|table; desk|stół; biurko
+昨天|zuó tiān|yesterday|wczoraj
+做|zuò|to do; to make|robić
+坐|zuò|to sit|siedzieć`;
+const LIST_DATA=`白天|bái tiān|daytime|dzień (pora dnia)
+半|bàn|half|pół
+包子|bāo zi|steamed stuffed bun|bułka na parze z nadzieniem
+边|biān|side; edge|strona; brzeg
+病|bìng|illness; to be ill|choroba; chorować
+不要|bú yào|don't; do not want|nie rób; nie chcieć
+唱|chàng|to sing|śpiewać
+超市|chāo shì|supermarket|supermarket
+车|chē|vehicle; car|pojazd; samochód
+大学|dà xué|university|uniwersytet
+大学生|dà xué shēng|university student|student
+第|dì|ordinal prefix|przedrostek liczebnika porządkowego
+店|diàn|shop|sklep
+电话|diàn huà|telephone|telefon
+电影院|diàn yǐng yuàn|cinema|kino
+读书|dú shū|to read; to study|czytać; uczyć się
+分|fēn|minute; cent; to divide|minuta; fen; dzielić
+歌|gē|song|piosenka
+好看|hǎo kàn|good-looking|ładny
+好听|hǎo tīng|pleasant to hear|przyjemny dla ucha
+好玩儿|hǎo wánr|fun|zabawny; fajny
+后|hòu|after; behind|po; z tyłu
+火车|huǒ chē|train|pociąg
+家人|jiā rén|family members|członkowie rodziny
+饺子|jiǎo zi|dumpling|pierogi (jiaozi)
+今年|jīn nián|this year|ten rok
+开车|kāi chē|to drive|prowadzić samochód
+看病|kàn bìng|to see a doctor|iść do lekarza
+口|kǒu|mouth; measure word for people|usta; licznik do osób
+没事|méi shì|it's nothing; no problem|nic się nie stało
+们|men|plural suffix|przyrostek liczby mnogiej
+面包|miàn bāo|bread|chleb
+面条儿|miàn tiáor|noodles|makaron
+明年|míng nián|next year|przyszły rok
+哪个|nǎ ge|which one|który
+哪里|nǎ lǐ|where|gdzie
+哪些|nǎ xiē|which (plural)|które
+那边|nà biān|over there|tam
+那个|nà ge|that one|tamten
+那里|nà lǐ|there|tam
+那儿|nà r|there|tam
+那些|nà xiē|those|tamte
+男朋友|nán péng you|boyfriend|chłopak
+女朋友|nǚ péng you|girlfriend|dziewczyna
+女士|nǚ shì|lady; madam|pani
+前|qián|front; before|przód; przed
+上课|shàng kè|to attend class|iść na lekcję
+上学|shàng xué|to go to school|chodzić do szkoły
+事|shì|matter; affair|sprawa
+书店|shū diàn|bookstore|księgarnia
+睡|shuì|to sleep|spać
+他们|tā men|they (masculine/mixed)|oni
+它们|tā men|they (things, animals)|one (rzeczy, zwierzęta)
+她们|tā men|they (feminine)|one (kobiety)
+听见|tīng jiàn|to hear|usłyszeć
+外边|wài bian|outside|na zewnątrz
+晚|wǎn|late; evening|późny; wieczór
+晚饭|wǎn fàn|dinner|kolacja
+午饭|wǔ fàn|lunch|obiad
+下班|xià bān|to finish work|kończyć pracę
+下课|xià kè|to finish class|kończyć lekcję
+小朋友|xiǎo péng you|child; little friend|dziecko; mały przyjaciel
+小学|xiǎo xué|primary school|szkoła podstawowa
+小学生|xiǎo xué shēng|primary school pupil|uczeń szkoły podstawowej
+星期日|xīng qī rì|Sunday|niedziela
+星期天|xīng qī tiān|Sunday|niedziela
+一半|yí bàn|half|połowa
+一些|yì xiē|some; a few|trochę; kilka
+有的|yǒu de|some|niektóre
+有点儿|yǒu diǎnr|a little; somewhat|trochę; nieco
+有些|yǒu xiē|some; somewhat|niektóre; nieco
+雨|yǔ|rain|deszcz
+元|yuán|yuan|juan
+早|zǎo|early; morning|wczesny; rano
+早饭|zǎo fàn|breakfast|śniadanie
+这边|zhè biān|over here|tutaj
+这个|zhè ge|this one|ten
+这里|zhè lǐ|here|tutaj
+这儿|zhè r|here|tutaj
+这些|zhè xiē|these|te
+中文|zhōng wén|Chinese language|język chiński
+中学|zhōng xué|secondary school|szkoła średnia
+中学生|zhōng xué shēng|secondary school student|uczeń szkoły średniej
+做饭|zuò fàn|to cook|gotować`;
+const HSK2_DATA=`啊|a|particle of surprise or softening|partykuła zdziwienia lub złagodzenia
+吧|ba|suggestion particle|partykuła propozycji
+白|bái|white|biały
+百|bǎi|hundred|sto
+帮助|bāng zhù|to help; help|pomagać; pomoc
+报纸|bào zhǐ|newspaper|gazeta
+比|bǐ|than; to compare|niż; porównywać
+别|bié|don't|nie rób
+长|cháng / zhǎng|long / to grow|długi / rosnąć
+唱歌|chàng gē|to sing|śpiewać
+出|chū|to go out; to come out|wychodzić
+穿|chuān|to wear|nosić (ubranie)
+次|cì|time (occurrence)|raz
+从|cóng|from|od; z
+错|cuò|wrong|błędny
+打篮球|dǎ lán qiú|to play basketball|grać w koszykówkę
+大家|dà jiā|everyone|wszyscy
+到|dào|to arrive; to|dotrzeć; do
+得|de / děi|particle of degree / must|partykuła stopnia / musieć
+等|děng|to wait|czekać
+弟弟|dì di|younger brother|młodszy brat
+第一|dì yī|first|pierwszy
+懂|dǒng|to understand|rozumieć
+对|duì|correct; towards|poprawny; wobec
+房间|fáng jiān|room|pokój
+非常|fēi cháng|very; extremely|bardzo; niezwykle
+服务员|fú wù yuán|waiter; attendant|kelner; obsługa
+高|gāo|tall; high|wysoki
+告诉|gào su|to tell|powiedzieć
+哥哥|gē ge|older brother|starszy brat
+给|gěi|to give; for|dawać; dla
+公共汽车|gōng gòng qì chē|bus|autobus
+公司|gōng sī|company|firma
+贵|guì|expensive|drogi
+过|guo|experienced-action particle|partykuła doświadczenia
+还|hái / huán|still; also / to return|jeszcze; też / oddać
+孩子|hái zi|child|dziecko
+好吃|hǎo chī|delicious|smaczny
+黑|hēi|black|czarny
+红|hóng|red|czerwony
+火车站|huǒ chē zhàn|train station|dworzec kolejowy
+机场|jī chǎng|airport|lotnisko
+鸡蛋|jī dàn|egg|jajko
+件|jiàn|measure word for clothes, matters|licznik do ubrań, spraw
+教室|jiào shì|classroom|sala lekcyjna
+姐姐|jiě jie|older sister|starsza siostra
+介绍|jiè shào|to introduce|przedstawiać
+进|jìn|to enter|wchodzić
+近|jìn|near|blisko
+就|jiù|just; then; right away|właśnie; wtedy; zaraz
+觉得|jué de|to feel; to think|czuć; uważać
+咖啡|kā fēi|coffee|kawa
+开始|kāi shǐ|to begin|zaczynać
+考试|kǎo shì|exam|egzamin
+可能|kě néng|maybe; possible|możliwe; może
+可以|kě yǐ|can; may|móc; wolno
+课|kè|lesson; class|lekcja
+快|kuài|fast; soon|szybki; wkrótce
+快乐|kuài lè|happy|wesoły; szczęśliwy
+累|lèi|tired|zmęczony
+离|lí|away from|od (odległość)
+两|liǎng|two|dwa
+零|líng|zero|zero
+路|lù|road|droga
+旅游|lǚ yóu|to travel; tourism|podróżować; turystyka
+卖|mài|to sell|sprzedawać
+慢|màn|slow|wolny
+忙|máng|busy|zajęty
+每|měi|every; each|każdy
+妹妹|mèi mei|younger sister|młodsza siostra
+门|mén|door; gate|drzwi; brama
+面条|miàn tiáo|noodles|makaron
+男|nán|male|mężczyzna
+您|nín|you (polite)|pan; pani (grzecznościowo)
+牛奶|niú nǎi|milk|mleko
+女|nǚ|female|kobieta
+旁边|páng biān|beside; next to|obok
+跑步|pǎo bù|to run; jogging|biegać
+便宜|pián yi|cheap|tani
+票|piào|ticket|bilet
+妻子|qī zi|wife|żona
+起床|qǐ chuáng|to get up|wstawać
+千|qiān|thousand|tysiąc
+铅笔|qiān bǐ|pencil|ołówek
+晴|qíng|sunny|słoneczny
+去年|qù nián|last year|zeszły rok
+让|ràng|to let; to make|pozwalać; kazać
+上班|shàng bān|to go to work|iść do pracy
+身体|shēn tǐ|body; health|ciało; zdrowie
+生病|shēng bìng|to be ill|chorować
+生日|shēng rì|birthday|urodziny
+时间|shí jiān|time|czas
+事情|shì qing|matter; thing|sprawa
+手表|shǒu biǎo|watch|zegarek
+说话|shuō huà|to speak; to talk|mówić; rozmawiać
+送|sòng|to give as a gift; to send|dać w prezencie; odprowadzić
+所以|suǒ yǐ|so; therefore|więc; dlatego
+因为|yīn wèi|because|ponieważ
+它|tā|it|ono
+踢足球|tī zú qiú|to play football|grać w piłkę nożną
+题|tí|question; problem|pytanie; zadanie
+跳舞|tiào wǔ|to dance|tańczyć
+外|wài|outside|na zewnątrz
+完|wán|to finish|skończyć
+玩|wán|to play; to have fun|bawić się
+晚上|wǎn shang|evening|wieczór
+往|wǎng|towards|w kierunku
+为什么|wèi shén me|why|dlaczego
+问|wèn|to ask|pytać
+问题|wèn tí|question; problem|pytanie; problem
+西瓜|xī guā|watermelon|arbuz
+希望|xī wàng|to hope; hope|mieć nadzieję; nadzieja
+洗|xǐ|to wash|myć; prać
+小时|xiǎo shí|hour|godzina
+笑|xiào|to laugh; to smile|śmiać się; uśmiechać się
+新|xīn|new|nowy
+姓|xìng|surname; to be surnamed|nazwisko
+休息|xiū xi|to rest|odpoczywać
+雪|xuě|snow|śnieg
+颜色|yán sè|color|kolor
+眼睛|yǎn jing|eye|oko
+羊肉|yáng ròu|mutton; lamb|baranina
+药|yào|medicine|lekarstwo
+要|yào|to want; to need; will|chcieć; potrzebować; zamierzać
+也|yě|also; too|też
+一起|yì qǐ|together|razem
+一下|yí xià|a bit; once|chwilę; raz
+已经|yǐ jīng|already|już
+意思|yì si|meaning|znaczenie
+阴|yīn|cloudy|pochmurny
+游泳|yóu yǒng|to swim|pływać
+右边|yòu bian|right side|prawa strona
+鱼|yú|fish|ryba
+远|yuǎn|far|daleko
+运动|yùn dòng|sport; exercise|sport; ćwiczenia
+再|zài|again|znowu
+早上|zǎo shang|morning|rano
+丈夫|zhàng fu|husband|mąż
+找|zhǎo|to look for|szukać
+着|zhe|continuous aspect particle|partykuła trwania
+真|zhēn|really; true|naprawdę; prawdziwy
+正在|zhèng zài|in the process of|właśnie (w trakcie)
+知道|zhī dào|to know|wiedzieć
+准备|zhǔn bèi|to prepare|przygotowywać
+走|zǒu|to walk; to go|iść; chodzić
+最|zuì|most|najbardziej
+左边|zuǒ bian|left side|lewa strona
+请问|qǐng wèn|may I ask|czy mogę zapytać
+公斤|gōng jīn|kilogram|kilogram
+张|zhāng|measure word for flat objects|licznik do płaskich przedmiotów
+外面|wài mian|outside|na zewnątrz
+里面|lǐ mian|inside|w środku
+以后|yǐ hòu|after; later|po; później
+以前|yǐ qián|before; ago|przedtem; temu`;
+const EXTRA_DATA=`早上好|zǎo shang hǎo|good morning|dzień dobry (rano)
+晚安|wǎn ān|good night|dobranoc
+欢迎|huān yíng|welcome; to welcome|witaj; witać
+万|wàn|ten thousand|dziesięć tysięcy
+杯|bēi|cup; glass (measure word)|filiżanka; szklanka (licznik)
+条|tiáo|measure word for long thin things|licznik do rzeczy długich i wąskich
+只|zhī|measure word for animals|licznik do zwierząt
+位|wèi|polite measure word for people|grzeczny licznik do osób
+双|shuāng|pair|para
+爷爷|yé ye|paternal grandfather|dziadek (ze strony ojca)
+奶奶|nǎi nai|paternal grandmother|babcia (ze strony ojca)
+外公|wài gōng|maternal grandfather|dziadek (ze strony matki)
+外婆|wài pó|maternal grandmother|babcia (ze strony matki)
+同事|tóng shì|colleague|współpracownik
+老人|lǎo rén|elderly person|osoba starsza
+肉|ròu|meat|mięso
+牛肉|niú ròu|beef|wołowina
+鸡肉|jī ròu|chicken (meat)|kurczak (mięso)
+香蕉|xiāng jiāo|banana|banan
+蛋糕|dàn gāo|cake|tort; ciasto
+汤|tāng|soup|zupa
+饮料|yǐn liào|drink; beverage|napój
+饿|è|hungry|głodny
+渴|kě|thirsty|spragniony
+碗|wǎn|bowl|miska
+筷子|kuài zi|chopsticks|pałeczki
+豆腐|dòu fu|tofu|tofu
+果汁|guǒ zhī|fruit juice|sok owocowy
+糖|táng|sugar; candy|cukier; cukierek
+盐|yán|salt|sól
+啤酒|pí jiǔ|beer|piwo
+跑|pǎo|to run|biegać
+站|zhàn|to stand; station|stać; stacja
+回答|huí dá|to answer|odpowiadać
+关|guān|to close; to turn off|zamykać; wyłączać
+打|dǎ|to hit; to play|uderzać; grać
+用|yòng|to use|używać
+教|jiāo|to teach|uczyć (kogoś)
+哭|kū|to cry|płakać
+爬山|pá shān|to climb a mountain; to hike|wspinać się na górę; chodzić po górach
+看书|kàn shū|to read a book|czytać książkę
+打球|dǎ qiú|to play ball games|grać w piłkę
+周末|zhōu mò|weekend|weekend
+星期一|xīng qī yī|Monday|poniedziałek
+星期二|xīng qī èr|Tuesday|wtorek
+星期三|xīng qī sān|Wednesday|środa
+星期四|xīng qī sì|Thursday|czwartek
+星期五|xīng qī wǔ|Friday|piątek
+星期六|xīng qī liù|Saturday|sobota
+每天|měi tiān|every day|codziennie
+春天|chūn tiān|spring|wiosna
+夏天|xià tiān|summer|lato
+秋天|qiū tiān|autumn|jesień
+冬天|dōng tiān|winter|zima
+头|tóu|head|głowa
+头发|tóu fa|hair|włosy
+耳朵|ěr duo|ear|ucho
+鼻子|bí zi|nose|nos
+嘴|zuǐ|mouth|usta
+脸|liǎn|face|twarz
+手|shǒu|hand|ręka; dłoń
+脚|jiǎo|foot|stopa
+腿|tuǐ|leg|noga
+心|xīn|heart; mind|serce; umysł
+肚子|dù zi|belly; stomach|brzuch
+牙|yá|tooth|ząb
+感冒|gǎn mào|cold; to catch a cold|przeziębienie; przeziębić się
+发烧|fā shāo|to have a fever|mieć gorączkę
+咳嗽|ké sou|to cough; cough|kaszleć; kaszel
+健康|jiàn kāng|healthy; health|zdrowy; zdrowie
+疼|téng|painful; to hurt|boleć; bolesny
+银行|yín háng|bank|bank
+车站|chē zhàn|station; bus stop|stacja; przystanek
+公园|gōng yuán|park|park
+图书馆|tú shū guǎn|library|biblioteka
+邮局|yóu jú|post office|poczta
+上面|shàng miàn|above; on top|na górze; nad
+下面|xià miàn|below; underneath|na dole; pod
+对面|duì miàn|opposite; across|naprzeciwko
+地方|dì fang|place|miejsce
+城市|chéng shì|city|miasto
+国家|guó jiā|country; nation|kraj; państwo
+地铁|dì tiě|subway; metro|metro
+汽车|qì chē|car; automobile|samochód
+自行车|zì xíng chē|bicycle|rower
+船|chuán|boat; ship|łódź; statek
+东|dōng|east|wschód
+南|nán|south|południe
+西|xī|west|zachód
+北|běi|north|północ
+鸟|niǎo|bird|ptak
+马|mǎ|horse|koń
+牛|niú|cow; ox|krowa; wół
+羊|yáng|sheep; goat|owca; koza
+猪|zhū|pig|świnia
+鸡|jī|chicken|kura; kurczak
+鸭子|yā zi|duck|kaczka
+兔子|tù zi|rabbit|królik
+老虎|lǎo hǔ|tiger|tygrys
+熊猫|xióng māo|panda|panda
+猴子|hóu zi|monkey|małpa
+蛇|shé|snake|wąż
+龙|lóng|dragon|smok
+动物|dòng wù|animal|zwierzę
+树|shù|tree|drzewo
+花|huā|flower|kwiat
+草|cǎo|grass|trawa
+河|hé|river|rzeka
+海|hǎi|sea; ocean|morze; ocean
+风|fēng|wind|wiatr
+云|yún|cloud|chmura
+太阳|tài yang|sun|słońce
+月亮|yuè liang|moon|księżyc
+星星|xīng xing|star|gwiazda`;
+(HSK_DATA+'\n'+HSK2_DATA+'\n'+LIST_DATA+'\n'+EXTRA_DATA).split('\n').forEach(l=>{const p=l.split('|');if(p.length>=4&&!glossary[p[0]])glossary[p[0]]=[p[1],p[2],p[3]]});
+function segmentChunk(chunk){
+ const a=[...chunk],out=[];let i=0;
+ while(i<a.length){let j=Math.min(a.length,i+8),hit=1;
+  for(;j>i+1;j--){if(glossary[a.slice(i,j).join('')]){hit=j-i;break}}
+  out.push(a.slice(i,i+hit).join(''));i+=hit}
+ return out;
+}
+function isSupported(seg){return !!glossary[seg]&&!!pinyinFor(seg)}
+function isEdited(seg){const c=custom[seg];return !isSupported(seg)&&!!c&&!!c[0]&&!!c[1]}
+function filterText(keep){
+ const box=$('chars');let removed=0;
+ const lines=box.value.split('\n').map(line=>{
+  const parts=line.split(/([\s，,、；;]+)/);
+  const kept=[];
+  parts.forEach(part=>{
+   if(!part||/^[\s，,、；;]+$/.test(part))return;
+   const ok=segmentChunk(part).filter(seg=>{
+    if(keep(seg))return true;
+    removed+=[...seg].length;return false});
+   if(ok.length)kept.push(ok.join(''));
+  });
+  return kept.join(' ');
+ }).filter(Boolean);
+ box.value=lines.join('\n');
+ box.dispatchEvent(new Event('input',{bubbles:true}));
+ return removed;
+}
+function removeUnsupported(){
+ const removed=filterText(sg=>isSupported(sg)||isEdited(sg));
+ $('cleanMsg').textContent=removed
+  ?(lang==='pl'?'Usunięto nieobsługiwane znaki: '+removed+'.':'Unsupported characters removed: '+removed+'.')
+  :(lang==='pl'?'Wszystkie znaki są obsługiwane.':'All characters are supported.');
+}
+function removeTerm(t){filterText(seg=>seg!==t)}
+function fillGrid(g,list,ok){
+ g.textContent='';
+ list.forEach(t=>{
+  const c=document.createElement('div');c.className='uns-cell';
+  const sp=document.createElement('span');sp.textContent=t;
+  const x=document.createElement('button');x.type='button';x.className='uns-x';x.textContent='×';x.dataset.term=t;
+  const l=translations[lang].unsRemove.replace('{c}',t);x.title=l;x.setAttribute('aria-label',l);
+  c.append(sp,x);
+  if(ok){const k=document.createElement('i');k.className='uns-ok';k.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';c.appendChild(k)}
+  g.appendChild(c);
+ });
+}
+function updateUns(list,ed){
+ ed=ed||[];
+ const has=list.length>0,hasEd=ed.length>0;
+ $('unsBox').hidden=!has;$('cleanBtn').hidden=!has;$('edBox').hidden=!hasEd;
+ $('unsCount').textContent=list.length;$('edCount').textContent=ed.length;
+ if(has)$('cleanMsg').textContent='';
+ fillGrid($('unsGrid'),list,false);fillGrid($('edGrid'),ed,true);
+}
+$('unsGrid').addEventListener('click',e=>{const x=e.target.closest('.uns-x');if(x)removeTerm(x.dataset.term)});
+$('edGrid').addEventListener('click',e=>{const x=e.target.closest('.uns-x');if(x)removeTerm(x.dataset.term)});
+$('cleanBtn').addEventListener('click',removeUnsupported);
+const TEMPLATES={
+ basic:'你好\n谢谢\n再见\n对不起\n不客气\n没关系\n请\n请问\n早上好\n晚安\n欢迎\n我\n你\n他\n她\n我们\n你们\n他们\n是\n不\n没有\n有\n好\n很\n吗\n什么\n谁\n哪儿\n几\n多少\n怎么\n名字\n叫\n认识\n高兴\n知道\n也\n都\n和',
+ numbers:'零\n一\n二\n三\n四\n五\n六\n七\n八\n九\n十\n百\n千\n万\n两\n半\n第一\n几\n多少\n个\n本\n块\n号\n岁\n点\n分钟\n次\n张\n件\n公斤\n杯\n条\n只\n位\n双',
+ family:'爸爸\n妈妈\n爷爷\n奶奶\n外公\n外婆\n哥哥\n姐姐\n弟弟\n妹妹\n儿子\n女儿\n家人\n家\n朋友\n老师\n学生\n同学\n同事\n孩子\n老人\n大家\n男\n女\n人\n医生\n先生\n小姐',
+ food:'茶\n水\n饭\n菜\n米饭\n面包\n面条儿\n苹果\n水果\n饺子\n包子\n早饭\n午饭\n晚饭\n肉\n牛肉\n鸡肉\n鸡蛋\n鱼\n香蕉\n西瓜\n蛋糕\n汤\n豆腐\n牛奶\n咖啡\n啤酒\n果汁\n饮料\n糖\n盐\n碗\n杯子\n筷子\n吃\n喝\n好吃\n饿\n渴',
+ actions:'看\n听\n说\n读\n写\n买\n卖\n做\n坐\n去\n来\n想\n喜欢\n爱\n睡觉\n开车\n工作\n学习\n玩\n唱歌\n跳舞\n走\n跑\n站\n住\n问\n回答\n找\n给\n送\n帮助\n开\n关\n打\n洗\n穿\n等\n会\n能\n用\n教\n笑\n哭\n起床\n回\n到\n进\n出\n告诉\n觉得\n游泳\n爬山\n看书\n打球\n打电话\n上班\n下班\n上课',
+ time:'年\n月\n日\n天\n今天\n明天\n昨天\n现在\n上午\n中午\n下午\n晚上\n早上\n星期\n今年\n明年\n去年\n星期一\n星期二\n星期三\n星期四\n星期五\n星期六\n星期天\n周末\n每天\n小时\n分钟\n点\n半\n时候\n时间\n以前\n以后\n生日\n春天\n夏天\n秋天\n冬天',
+ body:'头\n头发\n眼睛\n耳朵\n鼻子\n嘴\n脸\n手\n脚\n腿\n身体\n心\n肚子\n牙\n病\n医院\n药\n医生\n感冒\n发烧\n咳嗽\n疼\n健康\n累\n饿\n渴',
+ places:'学校\n医院\n商店\n饭店\n公司\n银行\n超市\n机场\n火车站\n车站\n公园\n图书馆\n邮局\n家\n房间\n北京\n中国\n国家\n城市\n地方\n路\n外面\n里面\n前面\n后面\n上面\n下面\n左边\n右边\n旁边\n对面\n东\n南\n西\n北\n出租车\n公共汽车\n汽车\n自行车\n飞机\n火车\n地铁\n船',
+ nature:'猫\n狗\n鱼\n鸟\n马\n牛\n羊\n猪\n鸡\n鸭子\n兔子\n老虎\n熊猫\n猴子\n蛇\n龙\n动物\n树\n花\n草\n山\n河\n海\n水\n火\n木\n风\n云\n雨\n雪\n太阳\n月亮\n星星\n天'
+};
+document.querySelectorAll('.tplBtn').forEach(b=>b.addEventListener('click',()=>{
+ const box=$('chars');box.value=TEMPLATES[b.dataset.tpl];
+ $('cleanMsg').textContent='';
+ box.dispatchEvent(new Event('input',{bubbles:true}));render();
+}));
+function getTerms(){
+ const lines=$('chars').value.split(/\n+/).map(s=>s.trim()).filter(Boolean);
+ const terms=[];
+ lines.forEach(line=>{
+  const chunks=line.split(/[\s，,、；;]+/).filter(Boolean);
+  chunks.forEach(chunk=>{
+   if(glossary[chunk])terms.push(chunk);
+   else{const a=[...chunk];let i=0;
+    while(i<a.length){let j=Math.min(a.length,i+8),hit=1;
+     for(;j>i+1;j--){if(glossary[a.slice(i,j).join('')]){hit=j-i;break}}
+     terms.push(a.slice(i,i+hit).join(''));i+=hit}}
+  });
+ });
+ return [...new Set(terms)];
+}
+function pinyinFor(term){
+ if(glossary[term])return glossary[term][0];
+ try{
+  const api=window.pinyinPro||window.PinyinPro;
+  if(api&&typeof api.pinyin==='function'){
+   const result=api.pinyin(term,{toneType:'symbol',type:'array'});
+   if(Array.isArray(result)&&result.length)return result.join(' ');
+   if(typeof result==='string'&&result.trim())return result.trim();
+  }
+ }catch(e){}
+ if(glossary[term])return glossary[term][0];
+ const chars=[...term];
+ return chars.map(ch=>glossary[ch]?.[0]||'').filter(Boolean).join(' ');
+}
+function infoFor(term){
+ if(isEdited(term))return[custom[term][0],custom[term][1]];
+ const known=glossary[term];
+ const chars=[...term], perChar=chars.map(ch=>glossary[ch]);
+ let meaning=known?known[lang==='pl'?2:1]:null;
+ if(!meaning&&perChar.length>1&&perChar.every(Boolean)) meaning=lang==='pl'?'Znaczenie znak po znaku (kontekst może je zmieniać)':'Character-by-character meaning (context may change it)';
+ if(!meaning&&perChar.length===1&&perChar[0]) meaning=perChar[0][lang==='pl'?2:1];
+ return [pinyinFor(term),meaning||''];
+}
+function addLines(cell,kind){
+ ({grid:['lv','lh'],mizi:['ld ld1','ld ld2'],huimi:['lv','lh','ld ld1','ld ld2']})[kind].forEach(c=>{const l=document.createElement('i');l.className='ln '+c;cell.appendChild(l)});
+}
+function mkUnit(term,kind,total,black,gray,showInfo,info,nRows,uns,ed){
+ const g=document.createElement('div');g.className='practice-group '+(showInfo?'joined':'spread');
+ if(term){g.dataset.term=term;if(uns){g.classList.add('unsup');g.dataset.unsup='1'}else if(ed){g.classList.add('edited');g.dataset.edited='1'}}
+ if(showInfo&&info){
+  const meta=document.createElement('div');meta.className='row-info';
+  const a=document.createElement('span');a.className='pinyin';a.textContent=info[0]||'—';
+  const b=document.createElement('span');b.className='meaning';b.textContent=info[1];
+  meta.append(a,b);g.appendChild(meta);
+ }
+ for(let r=0;r<(nRows||1);r++){
+  const row=document.createElement('div');row.className='practice-row';row.style.setProperty('--cols',total);
+  for(let i=0;i<total;i++){
+   const cell=document.createElement('div');cell.className='cell '+kind;addLines(cell,kind);
+   if(term&&i<black+gray){
+    cell.classList.add(i<black?'black':'gray');
+    const glyph=document.createElement('span');glyph.className='glyph';glyph.textContent=term;
+    glyph.style.fontSize=`calc(70cqw / var(--cols) / ${Math.max(1,[...term].length)})`;cell.appendChild(glyph);
+   }else cell.classList.add('empty');
+   row.appendChild(cell);
+  }
+  g.appendChild(row);
+ }
+ if(term){const x=document.createElement('button');x.type='button';x.className='row-del';x.textContent='×';const l=translations[lang].removeRow;x.title=l;x.setAttribute('aria-label',l);g.appendChild(x)}
+ if(term&&(uns||ed)){
+  const tr=translations[lang],tg=document.createElement('button');tg.type='button';tg.className='uns-tag';
+  tg.innerHTML=ed?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v8M12 18.5h.01"/></svg>';
+  const sp=document.createElement('span');sp.textContent=ed?tr.cuDone:tr.cuFill;tg.appendChild(sp);tg.title=tr.cuFill;tg.setAttribute('aria-label',tr.cuFill+': '+term);g.appendChild(tg);
+ }
+ return g;
+}
+function render(){
+ commitEdit();closePop();drag=null;
+ const terms=getTerms(),gray=+$('gray').value,black=$('black').checked?1:0,blank=+$('blank').value,repeats=+$('repeats').value,kind=$('style').value,total=gray+black+blank,showInfo=$('showInfo').checked;
+ ['gray','blank','repeats','infoSize'].forEach(id=>$(id+'Val').textContent=$(id).value);
+ $('infoSizeBox').hidden=!showInfo;
+ document.documentElement.style.setProperty('--info',$('infoSize').value);
+ $('ratioText').textContent=translations[lang].ratio.replace('{g}',gray).replace('{b}',black).replace('{e}',blank).replace('{t}',total);
+ const t=translations[lang],showT=$('showTitle').checked,gap=9;
+ $('titleText').disabled=!showT;$('titleText').placeholder=t.sheetTitle;
+ const st=document.createElement('div');st.className='sheet-title';
+ st.hidden=!showT&&nameMode==='none';
+ if(showT){const b=document.createElement('strong');b.textContent=$('titleText').value.trim()||t.sheetTitle;st.appendChild(b)}
+ if(nameMode!=='none'){const n=document.createElement('span');n.className='name-line';n.textContent=nameMode==='name'?t.name:t.nameClassText;st.appendChild(n)}
+ const units=[];
+ const unsList=terms.filter(tm=>!isSupported(tm)&&!isEdited(tm)),unsSet=new Set(unsList);
+ const edList=terms.filter(isEdited),edSet=new Set(edList);
+ updateUns(unsList,edList);
+ terms.forEach(term=>{units.push(mkUnit(term,kind,total,black,gray,showInfo,infoFor(term),repeats,unsSet.has(term),edSet.has(term)))});
+ const probe=mkUnit('',kind,total,0,0,false,null);
+ const W=Math.min(794,$('pages').clientWidth||794);lastW=W;
+ const mp=$('measure');mp.textContent='';mp.style.width=W+'px';
+ const mrows=document.createElement('div');mrows.className='rows';
+ mp.append(st,mrows);units.forEach(u=>mrows.appendChild(u));mrows.appendChild(probe);
+ const cs=getComputedStyle(mp),full=W*297/210-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
+ const titleH=st.hidden?0:st.offsetHeight+18,hs=units.map(u=>u.offsetHeight),rowH=probe.offsetHeight;
+ const pages=[{list:[],used:0,cap:full-titleH}];
+ units.forEach((u,i)=>{
+  let p=pages[pages.length-1];
+  if(p.used+hs[i]>p.cap&&p.list.length){p={list:[],used:0,cap:full};pages.push(p)}
+  p.list.push(u);p.used+=hs[i]+gap;
+ });
+ if(terms.length&&$('fill').checked&&rowH>0)pages.forEach(p=>{
+  const n=Math.floor((p.cap-p.used+gap)/(rowH+gap));
+  for(let i=0;i<n;i++)p.list.push(mkUnit('',kind,total,0,0,false,null));
+ });
+ const host=$('pages');host.textContent='';
+ pages.forEach((p,i)=>{
+  const pg=document.createElement('div');pg.className='paper page';
+  if(i===0&&!st.hidden)pg.appendChild(st);
+  const rows=document.createElement('div');rows.className='rows';
+  if(terms.length)p.list.forEach(u=>rows.appendChild(u));
+  else rows.innerHTML='<p style="color:#777">'+t.emptyMessage+'</p>';
+  pg.appendChild(rows);
+  if(terms.length&&p.list.some(u=>u.dataset&&u.dataset.unsup))pg.dataset.unsup='1';
+  else if(terms.length&&p.list.some(u=>u.dataset&&u.dataset.edited))pg.dataset.edited='1';
+  const L=document.createElement('div');L.className='ed-layer';const ring=document.createElement('div');ring.className='ed-ring';L.appendChild(ring);pg.appendChild(L);
+  const wm=document.createElement('div');wm.className='wm';
+  const w1=document.createElement('span');w1.textContent=t.wmText;
+  const w2=document.createElement('a');w2.href='https://vauverq.github.io/ChineseCharacterWorksheetGenerator';w2.target='_blank';w2.rel='noopener noreferrer';w2.textContent='vauverq.github.io/ChineseCharacterWorksheetGenerator';
+  wm.append(w1,w2);pg.appendChild(wm);
+  host.appendChild(pg);
+ });
+ mp.textContent='';
+ showPage(cur);paintAll();updateEdUI();
+ $('png').hidden=!(terms.length&&pages.length===1);
+ clearTimeout(thT);thT=setTimeout(buildThumbs,120);
+}
+function showPage(i){
+ const pgs=[...$('pages').children];pageCount=pgs.length||1;const prev=cur;cur=Math.max(0,Math.min(i,pageCount-1));
+ if(prev!==cur){commitEdit();closePop();if(ED.sel){ED.sel=null}}
+ pgs.forEach((p,k)=>p.classList.toggle('current',k===cur));
+ const th=[...document.querySelectorAll('.thumb')];th.forEach((b,k)=>b.classList.toggle('active',k===cur));
+ $('prevPage').disabled=cur===0;$('nextPage').disabled=cur>=pageCount-1;
+ $('pageLabel').textContent=translations[lang].page+' '+(cur+1)+' / '+pageCount;
+ const a=th[cur],box=$('thumbs');
+ if(a){box.scrollTop=a.offsetTop-(box.clientHeight-a.offsetHeight)/2;box.scrollLeft=a.offsetLeft-(box.clientWidth-a.offsetWidth)/2}
+ if(prev!==cur){paintLayer(cur);updateEdUI()}
+}
+function buildThumbs(){
+ const box=$('thumbs');box.textContent='';
+ const H=lastW*297/210,k=100/lastW;
+ [...$('pages').children].forEach((p,i)=>{
+  const b=document.createElement('button');b.type='button';b.className='thumb';b.setAttribute('aria-label',translations[lang].page+' '+(i+1));
+  const tin=document.createElement('div');tin.className='tin';tin.style.cssText=`width:${lastW}px;height:${H}px;transform:scale(${k})`;
+  const c=p.cloneNode(true);c.classList.remove('current');c.querySelectorAll('.ed-sel,.ed-ring,.row-del,.uns-tag,.uns-pop').forEach(e=>e.remove());c.querySelectorAll('[contenteditable]').forEach(e=>e.removeAttribute('contenteditable'));c.style.cssText=`width:${lastW}px;height:${H}px;max-width:none`;
+  tin.appendChild(c);const n=document.createElement('b');n.textContent=i+1;
+  b.append(tin,n);
+  if(p.dataset.unsup){const w=document.createElement('i');w.className='warn';w.textContent='!';w.title=translations[lang].unsPage;b.appendChild(w);b.setAttribute('aria-label',translations[lang].page+' '+(i+1)+' – '+translations[lang].unsPage)}
+  else if(p.dataset.edited){const w=document.createElement('i');w.className='warn ok';w.textContent='✓';w.title=translations[lang].cuBoxEdited;b.appendChild(w)}
+  b.addEventListener('click',()=>showPage(i));box.appendChild(b);
+ });
+ showPage(cur);
+}
+['chars','gray','black','blank','repeats','style','showInfo','infoSize','fill','showTitle','titleText'].forEach(id=>$(id).addEventListener('input',render));
+document.querySelectorAll('.grid-choice').forEach(button=>button.addEventListener('click',()=>{ $('style').value=button.dataset.style; document.querySelectorAll('.grid-choice').forEach(item=>{const active=item===button;item.classList.toggle('active',active);item.setAttribute('aria-pressed',String(active));});render(); }));
+document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>{nameMode=b.dataset.name;document.querySelectorAll('.seg button').forEach(x=>x.classList.toggle('active',x===b));render()}));
+/* ===================== Sheet editor ===================== */
+const BW=794,BH=1123,pagesEl=$('pages');
+const ED={tool:'select',color:'#e11d48',pen:3,fs:26,b:false,i:false,rw:3,fill:false,er:16,sel:null,undo:[],redo:[],pre:null};
+let ann={},nid=1,editing=null,drag=null;
+const clone=o=>JSON.parse(JSON.stringify(o));
+const snap=()=>JSON.stringify(ann);
+const r2=v=>Math.round(v*100)/100;
+const pc=(v,B)=>(v/B*100)+'%';
+const selObj=()=>ED.sel?((ann[ED.sel.p]||[]).find(o=>o.id===ED.sel.id)||null):null;
+const layerOf=i=>{const p=pagesEl.children[i];return p?p.querySelector('.ed-layer'):null};
+function scheduleThumbs(){clearTimeout(thT);thT=setTimeout(buildThumbs,120)}
+function pushUndo(pre){if(pre===snap())return;ED.undo.push(pre);if(ED.undo.length>60)ED.undo.shift();ED.redo=[];edButtons();scheduleThumbs()}
+function hex7(c){c=String(c||'');if(/^#[0-9a-f]{6}$/i.test(c))return c.toLowerCase();const m=/^#([0-9a-f])([0-9a-f])([0-9a-f])$/i.exec(c);return m?('#'+m[1]+m[1]+m[2]+m[2]+m[3]+m[3]).toLowerCase():'#e11d48'}
+
+function bb(o){
+ if(o.t==='pen'){let a=1e9,b=1e9,c=-1e9,d=-1e9;o.pts.forEach(p=>{a=Math.min(a,p[0]);b=Math.min(b,p[1]);c=Math.max(c,p[0]);d=Math.max(d,p[1])});const g=o.sw/2+1;return{x:a-g,y:b-g,w:c-a+2*g,h:d-b+2*g}}
+ return{x:o.x,y:o.y,w:o.w,h:o.h};
+}
+function penPath(p){
+ if(p.length===1)return`M${p[0][0]} ${p[0][1]}l0.01 0`;
+ if(p.length<3)return'M'+p.map(q=>q[0]+' '+q[1]).join('L');
+ let d=`M${p[0][0]} ${p[0][1]}`;
+ for(let i=1;i<p.length-1;i++){const mx=(p[i][0]+p[i+1][0])/2,my=(p[i][1]+p[i+1][1])/2;d+=`Q${p[i][0]} ${p[i][1]} ${mx} ${my}`}
+ const l=p[p.length-1];return d+`L${l[0]} ${l[1]}`;
+}
+function textStyle(el,o){
+ el.style.color=o.c;el.style.fontWeight=o.b?'800':'400';el.style.fontStyle=o.i?'italic':'normal';
+ el.style.fontSize='calc('+o.fs+' * 100cqw / 794)';
+}
+function mkEl(o){
+ const d=document.createElement('div');d.className='ed-obj ed-'+o.t;d.dataset.id=o.id;
+ if(o.t==='text'){
+  d.style.left=pc(o.x,BW);d.style.top=pc(o.y,BH);textStyle(d,o);d.textContent=o.s;return d;
+ }
+ const b=bb(o);
+ d.style.cssText=`left:${pc(b.x,BW)};top:${pc(b.y,BH)};width:${pc(b.w,BW)};height:${pc(b.h,BH)}`;
+ if(o.t==='pen'){
+  d.innerHTML=`<svg viewBox="${b.x} ${b.y} ${b.w} ${b.h}" preserveAspectRatio="none"><path d="${penPath(o.pts)}" fill="none" stroke="${o.c}" stroke-width="${o.sw}" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+ }else{
+  const sw=o.sw;
+  d.innerHTML=`<svg viewBox="0 0 ${o.w} ${o.h}" preserveAspectRatio="none"><rect x="${sw/2}" y="${sw/2}" width="${Math.max(0,o.w-sw)}" height="${Math.max(0,o.h-sw)}" fill="${o.fill?o.c:'none'}" fill-opacity="${o.fill?0.22:0}" stroke="${o.c}" stroke-width="${sw}"/></svg>`;
+ }
+ return d;
+}
+function drawSel(L,pi){
+ if(!ED.sel||ED.sel.p!==pi)return;
+ const o=selObj();if(!o||(editing&&editing.id===o.id)||!(o.w>0||o.t==='pen'))return;
+ const b=bb(o),d=document.createElement('div');d.className='ed-sel';
+ d.style.cssText=`left:${pc(b.x,BW)};top:${pc(b.y,BH)};width:${pc(b.w,BW)};height:${pc(b.h,BH)}`;
+ ['nw','ne','sw','se'].forEach(h=>{const e=document.createElement('i');e.className='ed-handle';e.dataset.h=h;d.appendChild(e)});
+ L.appendChild(d);
+}
+function paintLayer(pi){
+ const L=layerOf(pi);if(!L)return;
+ L.querySelectorAll('.ed-obj,.ed-sel').forEach(e=>e.remove());
+ const lw=L.clientWidth,lh=L.clientHeight;
+ (ann[pi]||[]).forEach(o=>{
+  const el=mkEl(o);L.appendChild(el);
+  if(o.t==='text'&&lw&&lh){o.w=r2(el.offsetWidth*BW/lw);o.h=r2(el.offsetHeight*BH/lh)}
+ });
+ drawSel(L,pi);
+}
+function paintAll(){for(let i=0;i<pagesEl.children.length;i++)paintLayer(i)}
+
+/* geometry / hit-testing (page coordinates 794 x 1123) */
+function dseg(x,y,a,b){const dx=b[0]-a[0],dy=b[1]-a[1],l=dx*dx+dy*dy;let t=l?((x-a[0])*dx+(y-a[1])*dy)/l:0;t=Math.max(0,Math.min(1,t));return Math.hypot(x-a[0]-t*dx,y-a[1]-t*dy)}
+function hit(o,x,y,tol){
+ if(o.t==='pen'){const r=o.sw/2+tol,p=o.pts;if(p.length===1)return Math.hypot(x-p[0][0],y-p[0][1])<=r;for(let i=0;i<p.length-1;i++)if(dseg(x,y,p[i],p[i+1])<=r)return true;return false}
+ const b=bb(o),inside=g=>x>=b.x-g&&x<=b.x+b.w+g&&y>=b.y-g&&y<=b.y+b.h+g;
+ if(o.t==='rect'){if(o.fill)return inside(tol);if(!inside(tol))return false;const g=o.sw+tol;return!(x>b.x+g&&x<b.x+b.w-g&&y>b.y+g&&y<b.y+b.h-g)}
+ return inside(tol);
+}
+function toBase(e,L){const r=L.getBoundingClientRect();return[(e.clientX-r.left)/r.width*BW,(e.clientY-r.top)/r.height*BH]}
+
+/* text editing */
+function startEdit(pi,id,pre,isNew){
+ commitEdit();
+ editing={pi,id,pre,isNew,el:null};
+ paintLayer(pi);
+ const L=layerOf(pi);if(!L){editing=null;return}
+ const el=L.querySelector('.ed-text[data-id="'+id+'"]');if(!el){editing=null;return}
+ editing.el=el;el.classList.add('editing');
+ el.contentEditable='plaintext-only';if(el.contentEditable!=='plaintext-only')el.contentEditable='true';
+ el.addEventListener('blur',()=>commitEdit());
+ el.addEventListener('keydown',ev=>{if(ev.key==='Escape'||(ev.key==='Enter'&&(ev.ctrlKey||ev.metaKey))){ev.preventDefault();el.blur()}ev.stopPropagation()});
+ el.addEventListener('paste',ev=>{ev.preventDefault();const t=(ev.clipboardData||window.clipboardData).getData('text');document.execCommand('insertText',false,t)});
+ setTimeout(()=>{if(editing&&editing.el===el){el.focus();const r=document.createRange();r.selectNodeContents(el);r.collapse(false);const sl=getSelection();sl.removeAllRanges();sl.addRange(r)}},25);
+}
+function commitEdit(){
+ if(!editing)return;
+ const e=editing;editing=null;
+ const o=(ann[e.pi]||[]).find(q=>q.id===e.id);
+ if(o){
+  const t=(e.el?e.el.innerText:o.s).replace(/\u00a0/g,' ').replace(/\n+$/,'');
+  if(!t.trim()){ann[e.pi]=ann[e.pi].filter(q=>q!==o);if(ED.sel&&ED.sel.id===o.id)ED.sel=null}
+  else o.s=t.slice(0,1000);
+ }
+ if(ED.tool!=='select'&&ED.sel&&ED.sel.id===e.id)ED.sel=null;
+ paintLayer(e.pi);pushUndo(e.pre);updateEdUI();
+}
+
+/* tools */
+function setTool(t){
+ commitEdit();ED.tool=t;pagesEl.dataset.tool=t;
+ if(t!=='eraser')pagesEl.querySelectorAll('.ed-ring').forEach(r=>r.style.display='none');
+ document.querySelectorAll('.ed-tool').forEach(b=>b.classList.toggle('active',b.dataset.tool===t));
+ if(t!=='select'&&ED.sel){ED.sel=null;paintLayer(cur)}
+ updateEdUI();
+}
+function eraseAt(pi,x,y){
+ const list=ann[pi]||[],r=ED.er,out=[];let ch=false;
+ list.forEach(o=>{
+  if(o.t==='pen'){
+   const rr=r+o.sw/2,keep=o.pts.map(p=>Math.hypot(p[0]-x,p[1]-y)>rr);
+   if(keep.every(Boolean)){out.push(o);return}
+   ch=true;let run=[],first=true;
+   const flush=()=>{if(run.length){out.push({id:first?o.id:nid++,t:'pen',c:o.c,sw:o.sw,pts:run});first=false;run=[]}};
+   o.pts.forEach((p,i)=>{if(keep[i])run.push(p);else flush()});flush();
+  }else if(hit(o,x,y,r*0.5))ch=true;else out.push(o);
+ });
+ if(ch){ann[pi]=out;if(ED.sel&&!selObj())ED.sel=null;paintLayer(pi)}
+}
+function eraseAlong(d,x,y){
+ const dx=x-d.last[0],dy=y-d.last[1],n=Math.max(1,Math.ceil(Math.hypot(dx,dy)/Math.max(2,ED.er/2)));
+ for(let k=1;k<=n;k++)eraseAt(d.pi,d.last[0]+dx*k/n,d.last[1]+dy*k/n);
+ d.last=[x,y];
+}
+function moveRing(L,e){
+ const ring=L&&L.querySelector('.ed-ring');if(!ring)return;
+ if(ED.tool==='eraser'){const q=toBase(e,L),sz='calc('+(2*ED.er)+' * 100cqw / 794)';ring.style.cssText='display:block;left:'+pc(q[0],BW)+';top:'+pc(q[1],BH)+';width:'+sz+';height:'+sz}
+ else ring.style.display='none';
+}
+function cap(e){try{pagesEl.setPointerCapture(e.pointerId)}catch(_){}}
+
+pagesEl.addEventListener('pointerdown',e=>{
+ if(e.button!==0||e.target.closest('.row-del,.uns-tag,.uns-pop')||e.target.closest('.ed-text.editing'))return;
+ const pg=e.target.closest('.page.current');if(!pg)return;
+ const L=pg.querySelector('.ed-layer');if(!L)return;
+ const pi=cur,p=toBase(e,L),x=p[0],y=p[1],t=ED.tool,handle=e.target.closest('.ed-handle');
+ if(handle){
+  const o=selObj();if(!o)return;
+  e.preventDefault();drag={m:'rs',h:handle.dataset.h,pi,id:o.id,o0:clone(o),b0:bb(o),pre:snap(),L};cap(e);return;
+ }
+ const wasEd=!!editing;if(editing)commitEdit();
+ if(wasEd&&t==='text')return;
+ if(t==='pen'){
+  e.preventDefault();const pre=snap();
+  const o={id:nid++,t:'pen',c:ED.color,sw:ED.pen,pts:[[r2(x),r2(y)]]};
+  (ann[pi]=ann[pi]||[]).push(o);
+  drag={m:'pen',pi,id:o.id,pre,L,last:[x,y]};paintLayer(pi);cap(e);
+ }else if(t==='rect'){
+  e.preventDefault();const pre=snap();
+  const o={id:nid++,t:'rect',c:ED.color,sw:ED.rw,fill:ED.fill,x:r2(x),y:r2(y),w:0,h:0};
+  (ann[pi]=ann[pi]||[]).push(o);
+  drag={m:'rect',pi,id:o.id,pre,L,sx:x,sy:y};cap(e);
+ }else if(t==='text'){
+  e.preventDefault();const pre=snap();
+  const o={id:nid++,t:'text',c:ED.color,fs:ED.fs,b:ED.b,i:ED.i,s:'',x:r2(x),y:r2(y),w:20,h:ED.fs*1.25};
+  (ann[pi]=ann[pi]||[]).push(o);
+  ED.sel={p:pi,id:o.id};updateEdUI();startEdit(pi,o.id,pre,true);
+ }else if(t==='eraser'){
+  e.preventDefault();drag={m:'er',pi,pre:snap(),L,last:[x,y]};eraseAt(pi,x,y);moveRing(L,e);cap(e);
+ }else{
+  let found=null;const so=selObj();
+  if(so&&ED.sel.p===pi){const b=bb(so);if(x>=b.x-4&&x<=b.x+b.w+4&&y>=b.y-4&&y<=b.y+b.h+4)found=so}
+  if(!found){const list=ann[pi]||[];for(let k=list.length-1;k>=0;k--)if(hit(list[k],x,y,7)){found=list[k];break}}
+  if(found){
+   e.preventDefault();ED.sel={p:pi,id:found.id};paintLayer(pi);updateEdUI();
+   drag={m:'mv',pi,id:found.id,o0:clone(found),sx:x,sy:y,pre:snap(),L};cap(e);
+  }else if(ED.sel){ED.sel=null;paintLayer(pi);updateEdUI()}
+ }
+});
+function dragMove(e){
+ const d=drag,q=toBase(e,d.L),x=q[0],y=q[1];
+ const o=(ann[d.pi]||[]).find(z=>z.id===d.id);
+ if(d.m==='er'){eraseAlong(d,x,y);return}
+ if(!o)return;
+ if(d.m==='pen'){
+  const dx=x-d.last[0],dy=y-d.last[1],dist=Math.hypot(dx,dy);if(dist<1.2)return;
+  const n=Math.ceil(dist/3);for(let k=1;k<=n;k++)o.pts.push([r2(d.last[0]+dx*k/n),r2(d.last[1]+dy*k/n)]);
+  d.last=[x,y];paintLayer(d.pi);
+ }else if(d.m==='rect'){
+  o.x=r2(Math.min(d.sx,x));o.y=r2(Math.min(d.sy,y));o.w=r2(Math.abs(x-d.sx));o.h=r2(Math.abs(y-d.sy));paintLayer(d.pi);
+ }else if(d.m==='mv'){
+  const b0=bb(d.o0);let dx=x-d.sx,dy=y-d.sy;
+  dx=Math.max(-b0.x,Math.min(BW-b0.x-b0.w,dx));dy=Math.max(-b0.y,Math.min(BH-b0.y-b0.h,dy));
+  if(o.t==='pen')o.pts=d.o0.pts.map(p=>[r2(p[0]+dx),r2(p[1]+dy)]);else{o.x=r2(d.o0.x+dx);o.y=r2(d.o0.y+dy)}
+  paintLayer(d.pi);
+ }else if(d.m==='rs'){
+  const b=d.b0,h=d.h,ax=h.includes('w')?b.x+b.w:b.x,ay=h.includes('n')?b.y+b.h:b.y;
+  const w=Math.max(8,Math.abs(x-ax)),ht=Math.max(8,Math.abs(y-ay));
+  const nb={x:x<ax?ax-w:ax,y:y<ay?ay-ht:ay,w,h:ht};
+  if(o.t==='pen')o.pts=d.o0.pts.map(p=>[r2(nb.x+(p[0]-b.x)/b.w*nb.w),r2(nb.y+(p[1]-b.y)/b.h*nb.h)]);
+  else if(o.t==='rect'){o.x=r2(nb.x);o.y=r2(nb.y);o.w=r2(nb.w);o.h=r2(nb.h)}
+  else{
+   const s=Math.hypot(nb.w,nb.h)/Math.hypot(b.w,b.h);
+   o.fs=Math.max(6,Math.min(400,r2(d.o0.fs*s)));o.w=b.w*s;o.h=b.h*s;
+   o.x=r2(h.includes('w')?ax-o.w:ax);o.y=r2(h.includes('n')?ay-o.h:ay);
+  }
+  paintLayer(d.pi);
+ }
+}
+function dragEnd(e){
+ const d=drag;if(!d)return;drag=null;
+ try{pagesEl.releasePointerCapture(e.pointerId)}catch(_){}
+ const list=ann[d.pi]||[],o=list.find(z=>z.id===d.id);
+ if(d.m==='rect'&&o){
+  if(o.w<o.sw*2||o.h<o.sw*2)ann[d.pi]=list.filter(z=>z!==o);
+  paintLayer(d.pi);
+ }
+ if(d.m==='er'&&e.pointerType==='touch')pagesEl.querySelectorAll('.ed-ring').forEach(r=>r.style.display='none');
+ pushUndo(d.pre);updateEdUI();
+}
+function hoverRows(e){
+ const pg=e.target.closest&&e.target.closest('.page.current');
+ if(!pg){pagesEl.querySelectorAll('.practice-group.hov').forEach(g=>g.classList.remove('hov'));return}
+ pg.querySelectorAll('.practice-group[data-term]').forEach(g=>{
+  const r=g.getBoundingClientRect();
+  const on=g.contains(e.target)||(e.clientX>=r.left&&e.clientX<=r.right+44&&e.clientY>=r.top-8&&e.clientY<=r.bottom);
+  g.classList.toggle('hov',on);
+ });
+}
+pagesEl.addEventListener('pointermove',e=>{
+ if(drag){dragMove(e);if(drag&&drag.m==='er')moveRing(drag.L,e);return}
+ hoverRows(e);
+ const pg=e.target.closest&&e.target.closest('.page.current');if(!pg)return;
+ const L=pg.querySelector('.ed-layer');if(!L)return;
+ moveRing(L,e);
+ if(ED.tool==='select'){
+  const q=toBase(e,L),list=ann[cur]||[],so=selObj();let over=false;
+  if(so&&ED.sel.p===cur){const b=bb(so);over=q[0]>=b.x-4&&q[0]<=b.x+b.w+4&&q[1]>=b.y-4&&q[1]<=b.y+b.h+4}
+  if(!over)over=list.some(o=>hit(o,q[0],q[1],7));
+  pg.style.cursor=over?'move':'';
+ }
+});
+pagesEl.addEventListener('pointerleave',()=>{
+ if(drag)return;
+ pagesEl.querySelectorAll('.practice-group.hov').forEach(g=>g.classList.remove('hov'));
+ pagesEl.querySelectorAll('.ed-ring').forEach(r=>r.style.display='none');
+});
+pagesEl.addEventListener('pointerup',dragEnd);
+pagesEl.addEventListener('pointercancel',dragEnd);
+pagesEl.addEventListener('click',e=>{
+ const tg=e.target.closest('.uns-tag');
+ if(tg){const g=tg.closest('.practice-group');if(g){if(g.querySelector('.uns-pop'))closePop();else openPop(g)}return}
+ const b=e.target.closest('.row-del');
+ if(b){const g=b.closest('.practice-group');if(g&&g.dataset.term)removeTerm(g.dataset.term)}
+});
+pagesEl.addEventListener('dblclick',e=>{
+ const pg=e.target.closest('.page.current');if(!pg||ED.tool!=='select')return;
+ const L=pg.querySelector('.ed-layer');if(!L)return;
+ const q=toBase(e,L),list=ann[cur]||[];
+ for(let k=list.length-1;k>=0;k--){
+  if(list[k].t==='text'&&hit(list[k],q[0],q[1],4)){ED.sel={p:cur,id:list[k].id};startEdit(cur,list[k].id,snap(),false);return}
+ }
+});
+
+
+/* fill in pinyin + translation for unsupported characters (from the preview) */
+function closePop(){const p=document.querySelector('#pages .uns-pop');if(p)p.remove()}
+function openPop(g){
+ closePop();
+ const t=translations[lang],term=g.dataset.term,ed=!!g.dataset.edited,c=custom[term]||['',''];
+ const p=document.createElement('div');p.className='uns-pop';p.setAttribute('role','dialog');
+ const h=document.createElement('div');h.className='ph';
+ const ch=document.createElement('span');ch.className='pc';ch.textContent=term;
+ const ht=document.createElement('span');ht.textContent=ed?t.cuPopEd:t.cuPopUns;h.append(ch,ht);
+ const mk=(txt,val,ph,max)=>{const l=document.createElement('label'),i=document.createElement('input');i.type='text';i.maxLength=max;i.value=val;i.placeholder=ph;i.autocomplete='off';i.spellcheck=false;l.append(document.createTextNode(txt),i);return[l,i]};
+ const [l1,i1]=mk(t.cuPinyin,c[0],t.cuPyPh,60),[l2,i2]=mk(t.cuMeaning,c[1],t.cuTrPh,120);
+ const row=document.createElement('div');row.className='pr';
+ const bt=(txt,cls,fn)=>{const b=document.createElement('button');b.type='button';b.className='pb'+(cls?' '+cls:'');b.textContent=txt;b.addEventListener('click',ev=>{ev.stopPropagation();fn()});return b};
+ const save=()=>{
+  const a=i1.value.trim(),b=i2.value.trim();
+  i1.classList.toggle('bad',!a);i2.classList.toggle('bad',!b);
+  if(!a||!b){(a?i2:i1).focus();return}
+  custom[term]=[a,b];render();
+ };
+ if(ed)row.appendChild(bt(t.cuReset,'',()=>{delete custom[term];render()}));
+ row.append(bt(t.cancel,'',closePop),bt(t.cuSave,'primary',save));
+ p.append(h,l1,l2,row);
+ p.addEventListener('keydown',ev=>{ev.stopPropagation();if(ev.key==='Escape'){ev.preventDefault();closePop()}else if(ev.key==='Enter'){ev.preventDefault();save()}});
+ g.appendChild(p);
+ setTimeout(()=>{if(p.isConnected)i1.focus()},20);
+}
+document.addEventListener('pointerdown',e=>{if(!e.target.closest||!e.target.closest('.uns-pop,.uns-tag'))closePop()});
+
+/* undo / delete / clear */
+function afterRestore(){if(!selObj())ED.sel=null;paintAll();updateEdUI();scheduleThumbs()}
+function undo(){commitEdit();if(!ED.undo.length)return;ED.redo.push(snap());ann=JSON.parse(ED.undo.pop());afterRestore()}
+function redo(){commitEdit();if(!ED.redo.length)return;ED.undo.push(snap());ann=JSON.parse(ED.redo.pop());afterRestore()}
+function delSel(){const o=selObj();if(!o)return;const pre=snap();ann[ED.sel.p]=ann[ED.sel.p].filter(q=>q!==o);ED.sel=null;paintLayer(cur);pushUndo(pre);updateEdUI()}
+$('edUndo').addEventListener('click',undo);
+$('edRedo').addEventListener('click',redo);
+$('edDel').addEventListener('click',delSel);
+$('edClear').addEventListener('click',()=>{commitEdit();const pre=snap();ann[cur]=[];ED.sel=null;paintLayer(cur);pushUndo(pre);updateEdUI()});
+addEventListener('keydown',e=>{
+ if(!$('guide').hidden||!$('saveModal').hidden)return;
+ const t=e.target;if(t.closest&&t.closest('input,textarea,select,[contenteditable]'))return;
+ const k=(e.key||'').toLowerCase(),mod=e.ctrlKey||e.metaKey;
+ if(mod&&k==='z'&&!e.shiftKey){e.preventDefault();undo();return}
+ if(mod&&(k==='y'||(k==='z'&&e.shiftKey))){e.preventDefault();redo();return}
+ if((e.key==='Delete'||e.key==='Backspace')&&ED.sel){e.preventDefault();delSel();return}
+ if(e.key==='Escape'&&ED.sel){ED.sel=null;paintLayer(cur);updateEdUI()}
+});
+
+/* toolbar state + controls */
+function edButtons(){$('edUndo').disabled=!ED.undo.length;$('edRedo').disabled=!ED.redo.length;$('edDel').disabled=!selObj()}
+function updateEdUI(){
+ const o=selObj();
+ if(o){ED.color=hex7(o.c);if(o.t==='pen')ED.pen=o.sw;else if(o.t==='rect'){ED.rw=o.sw;ED.fill=!!o.fill}else{ED.fs=Math.round(o.fs);ED.b=!!o.b;ED.i=!!o.i}}
+ const k=ED.tool==='select'?(o?o.t:''):ED.tool;
+ document.querySelectorAll('#editor [data-for]').forEach(el=>{el.hidden=!el.dataset.for.split(' ').includes(k)});
+ $('edHint').hidden=!!k;
+ $('edColor').value=ED.color;
+ document.querySelectorAll('#edSw .sw').forEach(b=>b.classList.toggle('on',b.dataset.c===ED.color));
+ [['edPen','pen'],['edFs','fs'],['edRw','rw'],['edEr','er']].forEach(([id,key])=>{const el=$(id);el.value=ED[key];$(id+'Val').textContent=ED[key];paintRange(el)});
+ $('edBold').classList.toggle('on',ED.b);$('edItalic').classList.toggle('on',ED.i);$('edFill').checked=ED.fill;
+ pagesEl.style.touchAction=(ED.sel||['pen','rect','eraser'].includes(ED.tool))?'none':'';
+ edButtons();
+}
+function applyStyle(){
+ const o=selObj();if(!o)return;
+ o.c=ED.color;
+ if(o.t==='pen')o.sw=ED.pen;
+ else if(o.t==='rect'){o.sw=ED.rw;o.fill=ED.fill}
+ else{o.fs=ED.fs;o.b=ED.b;o.i=ED.i}
+ if(editing&&editing.id===o.id){textStyle(editing.el,o);return}
+ paintLayer(ED.sel.p);
+}
+function styleLive(){if(!selObj())return;if(ED.pre==null)ED.pre=snap();applyStyle()}
+function styleEnd(){if(ED.pre!=null){const p=ED.pre;ED.pre=null;pushUndo(p)}updateEdUI()}
+function styleOnce(fn){const pre=snap();fn();applyStyle();pushUndo(pre);updateEdUI()}
+document.querySelectorAll('.ed-tool').forEach(b=>b.addEventListener('click',()=>setTool(b.dataset.tool)));
+document.querySelectorAll('#edSw .sw').forEach(b=>b.addEventListener('click',()=>styleOnce(()=>{ED.color=b.dataset.c})));
+$('edColor').addEventListener('input',e=>{ED.color=e.target.value;styleLive();document.querySelectorAll('#edSw .sw').forEach(b=>b.classList.toggle('on',b.dataset.c===ED.color))});
+$('edColor').addEventListener('change',styleEnd);
+[['edPen','pen'],['edFs','fs'],['edRw','rw'],['edEr','er']].forEach(([id,key])=>{
+ $(id).addEventListener('input',e=>{ED[key]=+e.target.value;$(id+'Val').textContent=ED[key];if(key!=='er')styleLive()});
+ $(id).addEventListener('change',styleEnd);
+});
+$('edBold').addEventListener('click',()=>styleOnce(()=>{ED.b=!ED.b}));
+$('edItalic').addEventListener('click',()=>styleOnce(()=>{ED.i=!ED.i}));
+$('edFill').addEventListener('change',e=>styleOnce(()=>{ED.fill=e.target.checked}));
+pagesEl.dataset.tool='select';
+updateEdUI();
+
+/* ===================== Templates (.txt) ===================== */
+function safeName(v){return String(v||'').replace(/[\\/:*?"<>|\u0000-\u001f]+/g,' ').replace(/\s+/g,' ').trim().slice(0,60)}
+function setGridStyle(v){$('style').value=v;document.querySelectorAll('.grid-choice').forEach(it=>{const a=it.dataset.style===v;it.classList.toggle('active',a);it.setAttribute('aria-pressed',String(a))})}
+function setNameMode(v){nameMode=v;document.querySelectorAll('.seg button').forEach(x=>x.classList.toggle('active',x.dataset.name===v))}
+function tplMsg(txt){$('tplMsg').textContent=txt}
+function collectTpl(name){
+ return{app:'cn-worksheet-template',version:1,name,created:new Date().toISOString(),
+  settings:{chars:$('chars').value,gray:+$('gray').value,black:$('black').checked,blank:+$('blank').value,repeats:+$('repeats').value,style:$('style').value,showInfo:$('showInfo').checked,infoSize:+$('infoSize').value,fill:$('fill').checked,showTitle:$('showTitle').checked,titleText:$('titleText').value,nameMode},
+  custom:Object.fromEntries(getTerms().filter(tm=>custom[tm]&&!isSupported(tm)).map(tm=>[tm,custom[tm]])),
+  annotations:ann};
+}
+function cleanAnn(a){
+ const out={};if(!a||typeof a!=='object')return out;
+ const N=v=>Number.isFinite(+v)?r2(+v):0,SW=v=>Math.min(40,Math.max(.5,N(v)||3));
+ Object.keys(a).slice(0,100).forEach(k=>{
+  const pi=+k;if(!Number.isInteger(pi)||pi<0||pi>199||!Array.isArray(a[k]))return;
+  const L=[];
+  a[k].slice(0,500).forEach(o=>{
+   if(!o||typeof o!=='object')return;
+   if(o.t==='pen'&&Array.isArray(o.pts)){
+    const pts=o.pts.slice(0,6000).filter(p=>Array.isArray(p)).map(p=>[N(p[0]),N(p[1])]);
+    if(pts.length)L.push({id:nid++,t:'pen',c:hex7(o.c),sw:SW(o.sw),pts});
+   }else if(o.t==='rect')L.push({id:nid++,t:'rect',c:hex7(o.c),sw:SW(o.sw),fill:!!o.fill,x:N(o.x),y:N(o.y),w:Math.max(4,N(o.w)),h:Math.max(4,N(o.h))});
+   else if(o.t==='text'&&typeof o.s==='string')L.push({id:nid++,t:'text',c:hex7(o.c),fs:Math.min(400,Math.max(6,N(o.fs)||26)),b:!!o.b,i:!!o.i,s:o.s.slice(0,1000),x:N(o.x),y:N(o.y),w:Math.max(4,N(o.w)||40),h:Math.max(4,N(o.h)||30)});
+  });
+  if(L.length)out[pi]=L;
+ });
+ return out;
+}
+function applyTpl(d){
+ if(!d||d.app!=='cn-worksheet-template'||!d.settings||typeof d.settings!=='object')throw new Error('bad');
+ const s=d.settings,num=(v,a,b,df)=>{v=Math.round(+v);return Number.isFinite(v)?Math.min(b,Math.max(a,v)):df};
+ $('chars').value=String(s.chars==null?'':s.chars).slice(0,6000);
+ $('gray').value=num(s.gray,0,8,3);$('blank').value=num(s.blank,1,12,6);$('repeats').value=num(s.repeats,1,6,1);$('infoSize').value=num(s.infoSize,8,24,12);
+ $('black').checked=!!s.black;$('showInfo').checked=!!s.showInfo;$('fill').checked=!!s.fill;$('showTitle').checked=!!s.showTitle;
+ $('titleText').value=String(s.titleText||'').slice(0,80);
+ setGridStyle(['grid','mizi','huimi'].includes(s.style)?s.style:'grid');
+ setNameMode(['none','name','class'].includes(s.nameMode)?s.nameMode:'none');
+ document.querySelectorAll('input[type=range]').forEach(paintRange);
+ custom={};
+ if(d.custom&&typeof d.custom==='object'&&!Array.isArray(d.custom))Object.keys(d.custom).slice(0,300).forEach(k=>{const v=d.custom[k];if(k.length<=24&&Array.isArray(v)&&typeof v[0]==='string'&&typeof v[1]==='string'&&v[0].trim()&&v[1].trim())custom[k]=[v[0].slice(0,60),v[1].slice(0,120)]});
+ ann=cleanAnn(d.annotations);ED.sel=null;ED.undo=[];ED.redo=[];editing=null;drag=null;
+ $('cleanMsg').textContent='';
+ render();updateEdUI();
+}
+const saveModal=$('saveModal');
+function openSave(){commitEdit();$('tplName').value=safeName($('titleText').value)||translations[lang].tplDefaultName;saveModal.hidden=false;setTimeout(()=>{$('tplName').focus();$('tplName').select()},30)}
+function closeSave(){saveModal.hidden=true}
+function doSave(){
+ const name=safeName($('tplName').value)||translations[lang].tplDefaultName;
+ const blob=new Blob([JSON.stringify(collectTpl(name),null,2)],{type:'text/plain;charset=utf-8'});
+ const url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download=name+'.txt';document.body.appendChild(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),1500);
+ closeSave();tplMsg(translations[lang].tplSaved.replace('{n}',name));
+}
+$('tplSave').addEventListener('click',openSave);
+$('tplSaveOk').addEventListener('click',doSave);
+$('tplSaveCancel').addEventListener('click',closeSave);
+saveModal.addEventListener('pointerdown',e=>{if(e.target===saveModal)closeSave()});
+saveModal.addEventListener('keydown',e=>{if(e.key==='Escape')closeSave()});
+$('tplName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();doSave()}});
+$('tplUpload').addEventListener('click',()=>$('tplFile').click());
+$('tplFile').addEventListener('change',()=>{
+ const f=$('tplFile').files[0];if(!f)return;
+ if(f.size>3e6){tplMsg(translations[lang].tplBig);$('tplFile').value='';return}
+ const fr=new FileReader();
+ fr.onload=()=>{
+  try{const d=JSON.parse(fr.result);applyTpl(d);tplMsg(translations[lang].tplLoaded.replace('{n}',safeName(d.name)||f.name.replace(/\.txt$/i,'')))}
+  catch(err){tplMsg(translations[lang].tplBad)}
+ };
+ fr.onerror=()=>tplMsg(translations[lang].tplBad);
+ fr.readAsText(f);$('tplFile').value='';
+});
+
+$('print').addEventListener('click',()=>{commitEdit();closePop();ED.sel=null;paintLayer(cur);updateEdUI();window.print()});
+$('prevPage').addEventListener('click',()=>showPage(cur-1));
+$('nextPage').addEventListener('click',()=>showPage(cur+1));
+const loadScript=src=>new Promise((ok,fail)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=fail;document.head.appendChild(s)});
+$('png').addEventListener('click',async()=>{
+ const btn=$('png'),host=$('pages');if(host.children.length!==1)return;
+ btn.classList.add('busy');commitEdit();closePop();ED.sel=null;paintLayer(cur);updateEdUI();
+ try{
+  if(!window.html2canvas)await loadScript('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
+  host.classList.add('capturing');
+  const pg=host.children[0];
+  pg.querySelectorAll('.cell,.glyph,.row-info,.ed-text,.wm,.wm span,.wm a').forEach(e=>e.style.fontSize=getComputedStyle(e).fontSize);
+  const canvas=await html2canvas(pg,{scale:3,backgroundColor:'#fff'});
+  host.classList.remove('capturing');render();
+  const custom=$('showTitle').checked?$('titleText').value.trim().replace(/[\\/:*?"<>|\u0000-\u001f]+/g,' ').replace(/\s+/g,' ').trim().slice(0,80):'';
+  const blob=await new Promise(ok=>canvas.toBlob(ok,'image/png'));
+  const url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download=(custom||'character-practice')+'.png';document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1500);
+ }catch(e){host.classList.remove('capturing');render()}
+ btn.classList.remove('busy');
+});
+$('pdf').addEventListener('click',async()=>{
+ const btn=$('pdf'),host=$('pages');btn.classList.add('busy');
+ commitEdit();closePop();ED.sel=null;paintLayer(cur);updateEdUI();
+ try{
+  if(!window.html2canvas)await loadScript('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
+  if(!window.jspdf)await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+  host.classList.add('capturing');
+  const pgs=[...host.children];
+  pgs.forEach(p=>p.querySelectorAll('.cell,.glyph,.row-info,.ed-text,.wm,.wm span,.wm a').forEach(e=>e.style.fontSize=getComputedStyle(e).fontSize));
+  const pdf=new jspdf.jsPDF({unit:'mm',format:'a4'});
+  for(let i=0;i<pgs.length;i++){
+   const canvas=await html2canvas(pgs[i],{scale:2.5,backgroundColor:'#fff'});
+   if(i)pdf.addPage();
+   pdf.addImage(canvas.toDataURL('image/jpeg',.95),'JPEG',0,0,210,297);
+   try{const wa=pgs[i].querySelector('.wm a');if(wa){const r=wa.getBoundingClientRect(),pr=pgs[i].getBoundingClientRect(),k=210/pr.width;pdf.link((r.left-pr.left)*k,(r.top-pr.top)*k,r.width*k,r.height*k,{url:wa.href})}}catch(_){}
+  }
+  host.classList.remove('capturing');render();
+  const custom=$('showTitle').checked?$('titleText').value.trim().replace(/[\\/:*?"<>|\u0000-\u001f]+/g,' ').replace(/\s+/g,' ').trim().slice(0,80):'';
+  pdf.save((custom||'character-practice')+'.pdf');
+ }catch(e){host.classList.remove('capturing');render();window.print()}
+ btn.classList.remove('busy');
+});
+render();
+
+const root=document.documentElement;
+let px=0,py=0,pending=false,target=null;
+addEventListener('pointermove',e=>{
+ px=e.clientX;py=e.clientY;target=e.target;
+ if(e.pointerType==='touch')return;
+ if(!pending){pending=true;requestAnimationFrame(()=>{
+  pending=false;
+  root.style.setProperty('--mx',px+'px');root.style.setProperty('--my',py+'px');
+  const g=target&&target.closest&&target.closest('.glass');
+  if(g){const r=g.getBoundingClientRect();g.style.setProperty('--px',px-r.left+'px');g.style.setProperty('--py',py-r.top+'px')}
+ })}
+},{passive:true});
+addEventListener('pointerdown',e=>{
+ const inPg=e.target.closest&&e.target.closest('#pages');const ring=document.createElement('span');ring.className='ring fx';
+ ring.style.left=e.clientX+'px';ring.style.top=e.clientY+'px';
+ if(!inPg)document.body.appendChild(ring);ring.addEventListener('animationend',()=>ring.remove());
+ const b=e.target.closest&&e.target.closest('button');
+ if(b){
+  const r=b.getBoundingClientRect(),s=Math.max(r.width,r.height)*2,rip=document.createElement('span');
+  rip.className='rip fx';rip.style.cssText=`width:${s}px;height:${s}px;left:${e.clientX-r.left-s/2}px;top:${e.clientY-r.top-s/2}px`;
+  b.appendChild(rip);rip.addEventListener('animationend',()=>rip.remove());
+ }
+},{passive:true});
+function paintRange(el){el.style.setProperty('--fill',(el.value-el.min)/(el.max-el.min)*100+'%')}
+document.querySelectorAll('input[type=range]').forEach(el=>{
+ paintRange(el);
+ el.addEventListener('input',()=>{
+  paintRange(el);
+  const v=$(el.id+'Val');if(v){v.classList.add('pop');setTimeout(()=>v.classList.remove('pop'),160)}
+ });
+});
+function demo(el,list,cols){
+ el.textContent='';const row=document.createElement('div');row.className='practice-row';row.style.setProperty('--cols',cols);
+ list.forEach(([kind,type])=>{const c=document.createElement('div');c.className='cell '+kind+' '+type;addLines(c,kind);if(type!=='empty'){const g=document.createElement('span');g.className='glyph';g.textContent='你';c.appendChild(g)}row.appendChild(c)});
+ el.appendChild(row);
+}
+function buildDemos(){
+ document.querySelectorAll('[data-demo=row]').forEach(el=>demo(el,[['grid','black'],['grid','gray'],['grid','gray'],['grid','gray'],['grid','empty'],['grid','empty'],['grid','empty'],['grid','empty']],8));
+ document.querySelectorAll('[data-demo=grids]').forEach(el=>demo(el,[['grid','black'],['mizi','black'],['huimi','black']],3));
+ document.querySelectorAll('[data-demo=info]').forEach(el=>{el.style.setProperty('--cols',6);el.parentElement.style.maxWidth='100%';
+  el.textContent='';['black','gray','gray','empty','empty','empty'].forEach(t=>{const c=document.createElement('div');c.className='cell grid '+t;addLines(c,'grid');if(t!=='empty'){const g=document.createElement('span');g.className='glyph';g.textContent='你';c.appendChild(g)}el.appendChild(c)})});
+}
+function route(){
+ const g=location.hash==='#how-to';
+ $('guide').hidden=!g;document.querySelector('main').hidden=g;
+ if(g)buildDemos();else render();
+ window.scrollTo(0,0);
+}
+addEventListener('hashchange',route);
+$('howBtn').addEventListener('click',()=>{location.hash='how-to'});
+document.querySelectorAll('[data-back]').forEach(b=>b.addEventListener('click',()=>{location.hash='generator'}));
+let rz;addEventListener('resize',()=>{cancelAnimationFrame(rz);rz=requestAnimationFrame(()=>{if(!$('guide').hidden)return;render()})});
+route();
+</script>
+</body>
+</html>
