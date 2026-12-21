@@ -20,6 +20,8 @@ body{margin:0;color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",
 .bg i:nth-child(1){left:-18vmax;top:-20vmax;background:radial-gradient(circle,#5b6cff99,transparent 65%)}
 .bg i:nth-child(2){right:-22vmax;top:8vmax;background:radial-gradient(circle,#19c3d68c,transparent 65%);animation-duration:32s;animation-delay:-8s}
 .bg i:nth-child(3){left:20vw;bottom:-32vmax;background:radial-gradient(circle,#b45cff73,transparent 65%);animation-duration:38s;animation-delay:-15s}
+/* while a light slider is dragged: pause the costly background effects */
+body.sliding .bg i{animation-play-state:paused}body.sliding .ring{display:none}
 @keyframes drift{to{transform:translate3d(8vmax,6vmax,0) scale(1.15)}}
 .bg:after{content:"";position:absolute;inset:0;background:radial-gradient(circle 420px at var(--mx) var(--my),#8fa2ff1f,transparent 70%)}
 .ring{position:fixed;width:300px;height:300px;margin:-150px 0 0 -150px;border-radius:50%;pointer-events:none;z-index:49;will-change:transform,opacity;
@@ -1528,28 +1530,44 @@ function animateSheet(change){
 }
 $('showTitle').addEventListener('input',()=>animateSheet(render));
 ['chars','gray','black','blank','repeats','style','showInfo','fill'].forEach(id=>$(id).addEventListener('input',render));
-/* Light sliders: while dragging only a CSS variable is changed (one frame, no sheet rebuild),
-   so the thumb glides smoothly. The heavy render() runs once, when the slider is released. */
-const rootStyle=document.documentElement.style;
-let opRaf=0,infoRaf=0;
+/* Light sliders: while dragging, only one CSS variable on the sheet container is changed (no sheet
+   rebuild, no thumbnail work, no saving) and the heavy background effects are paused, so the thumb
+   glides smoothly even on a slow device. The full render() runs once, when the slider is released. */
+const pagesEl2=$('pages');
+let opRaf=0,infoRaf=0,sliding=false;
+const startSliding=()=>{if(!sliding){sliding=true;document.body.classList.add('sliding')}};
+const stopSliding=()=>{if(sliding){sliding=false;document.body.classList.remove('sliding')}};
+['grayOp','infoSize'].forEach(id=>{
+ $(id).addEventListener('pointerdown',startSliding,{passive:true});
+ $(id).addEventListener('keydown',startSliding,{passive:true});
+});
+addEventListener('pointerup',stopSliding,{passive:true});
+addEventListener('pointercancel',stopSliding,{passive:true});
 $('grayOp').addEventListener('input',()=>{
+ startSliding();
  if(opRaf)return;
  opRaf=requestAnimationFrame(()=>{
   opRaf=0;const v=+$('grayOp').value;
-  rootStyle.setProperty('--gop',v/100);$('grayOpDemo').style.opacity=v/100;$('grayOpVal').textContent=Math.round(v)+'%';
-  scheduleSave();
+  pagesEl2.style.setProperty('--gop',v/100);$('grayOpDemo').style.opacity=v/100;$('grayOpVal').textContent=Math.round(v)+'%';
  });
 });
 $('infoSize').addEventListener('input',()=>{
+ startSliding();
  if(infoRaf)return;
  infoRaf=requestAnimationFrame(()=>{
   infoRaf=0;
-  rootStyle.setProperty('--info',infoPx());$('infoSizeVal').textContent=Math.round($('infoSize').value)+'%';
+  pagesEl2.style.setProperty('--info',infoPx());$('infoSizeVal').textContent=Math.round($('infoSize').value)+'%';
  });
 });
-/* on release: re-measure and re-paginate once (text size can change row heights) */
-$('infoSize').addEventListener('change',()=>{cancelAnimationFrame(infoRaf);infoRaf=0;render()});
-$('grayOp').addEventListener('change',()=>{cancelAnimationFrame(opRaf);opRaf=0;render()});
+/* on release: apply the final value, re-measure and re-paginate once, refresh thumbnails and save */
+function commitSlider(){
+ cancelAnimationFrame(opRaf);cancelAnimationFrame(infoRaf);opRaf=infoRaf=0;
+ render();
+ pagesEl2.style.removeProperty('--gop');pagesEl2.style.removeProperty('--info');
+ stopSliding();
+}
+$('grayOp').addEventListener('change',commitSlider);
+$('infoSize').addEventListener('change',commitSlider);
 let ttT;$('titleText').addEventListener('input',()=>{clearTimeout(ttT);ttT=setTimeout(render,140)});
 $('titleText').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key==='Escape'){e.preventDefault();e.target.blur()}});
 document.querySelectorAll('.grid-choice').forEach(button=>button.addEventListener('click',()=>{ $('style').value=button.dataset.style; document.querySelectorAll('.grid-choice').forEach(item=>{const active=item===button;item.classList.toggle('active',active);item.setAttribute('aria-pressed',String(active));});render(); }));
