@@ -139,7 +139,6 @@ input[type=text]{margin-top:10px}input[type=text]:focus{outline:0;border-color:v
 .practice-rows{position:relative;display:flex;flex-direction:column;gap:inherit}
 .practice-row{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:5px}
 .cell{aspect-ratio:1;position:relative;isolation:isolate;display:flex;align-items:center;justify-content:center;border:1px solid #9da5b1;color:#c5c9d0;font-family:"Noto Sans SC","Noto Sans CJK SC","Microsoft YaHei","SimSun",sans-serif;font-size:calc(70cqw / var(--cols));line-height:1;min-width:0;overflow:hidden;transition:background-color .2s,box-shadow .2s}
-.cell.empty:hover{background-color:#eef1ff;box-shadow:inset 0 0 0 1px #8fa2ff}
 .cell .ln{position:absolute;pointer-events:none;border:0 dashed #d1d5dc;z-index:0}
 .cell .ln.dt{left:50%;top:50%;width:3px;height:3px;margin:-1.5px 0 0 -1.5px;border:0;border-radius:50%;background:#a3aab6;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .grid-sample.dot{background-image:radial-gradient(circle,#8f98a8 1.5px,transparent 2px)}
@@ -261,6 +260,29 @@ header p{margin:0}
 #pages[data-tool="select"] .practice-group[data-term] .row-info>span{cursor:text;border-radius:4px;transition:background-color .15s,box-shadow .15s}
 #pages[data-tool="select"] .practice-group[data-term] .row-info>span:empty{display:inline-block;min-width:3em;min-height:1em}
 #pages[data-tool="select"] .practice-group[data-term] .row-info>span:hover{background:#3b82f61f;box-shadow:0 0 0 2px #3b82f655}
+/* pinyin / translation changed by the user: marked in blue on the preview (not in print or exports) */
+.row-info>span.py-edit{background:#3b82f64d;box-shadow:0 0 0 2px #3b82f64d;border-radius:4px}
+.row-info>span.tr-edit{background:#3b82f62b;box-shadow:0 0 0 2px #3b82f62b;border-radius:4px}
+@media print{.row-info>span.py-edit,.row-info>span.tr-edit{background:none!important;box-shadow:none!important}}
+/* "Edited" label with a reset button (preview only, floats at the right end so it never changes the layout) */
+.row-info{position:relative}
+.info-reset{position:absolute;right:0;top:50%;transform:translateY(-50%);z-index:7;display:flex;align-items:center;gap:6px;white-space:nowrap;user-select:none;-webkit-user-select:none}
+.info-edited{color:#2563eb;font:700 17px/1.5 system-ui,sans-serif}
+.info-reset button{position:static;margin:0;padding:4px 11px;border-radius:99px;border:1px solid #3b82f680;background:#ffffffeb;color:#2563eb;font:700 11.5px/1.5 system-ui,sans-serif;cursor:pointer;box-shadow:0 2px 8px #0000002e}
+.info-reset button:hover{background:#e8f0ff;border-color:#3b82f6}
+.capturing .info-reset{display:none!important}
+@media print{.info-reset{display:none!important}}
+/* tone picker above the vowels while pinyin is edited */
+.tone-bar{position:fixed;z-index:2000;display:flex;gap:2px;padding:3px;border-radius:10px;background:linear-gradient(145deg,#2a356e66,#0e143a52);border:1px solid #ffffff3d;-webkit-backdrop-filter:blur(10px) saturate(1.7);backdrop-filter:blur(10px) saturate(1.7);box-shadow:inset 0 1px 0 #ffffff40,0 6px 18px #00000040;font:600 14px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.tone-bar[hidden],.tone-mark[hidden]{display:none}
+.tone-bar button{position:static;min-width:24px;height:26px;padding:0 3px;margin:0;border-radius:7px;border:1px solid #ffffff26;background:#ffffff14;color:#fff;font:inherit;text-shadow:0 1px 2px #0007;cursor:pointer;display:grid;place-items:center;box-shadow:none}
+.tone-bar button:hover{background:#ffffff33;border-color:#ffffff66}
+.tone-bar button.on{background:linear-gradient(135deg,#5b6cffcc,#3d9bd6cc);border-color:#ffffff59}
+.tone-bar button.del{color:#ffb3b9;font-size:12px}
+.tone-bar button.del:hover{background:#e5484d55;border-color:#ff8a93}
+.tone-bar i.sep{width:1px;margin:3px 1px;background:#ffffff33}
+.tone-mark{position:fixed;z-index:1999;pointer-events:none;border-radius:3px;background:#3b82f633;box-shadow:0 0 0 1.5px #3b82f6}
+@media print{.tone-bar,.tone-mark{display:none}}
 .row-info>span.info-editing{outline:1.5px solid #3b82f6;outline-offset:2px;background:#fff!important;box-shadow:none!important;min-width:2em;cursor:text;user-select:text;-webkit-user-select:text}
 .row-info>span[data-ph]:empty{display:inline-block;min-width:3em}
 .row-info>span[data-ph]:empty:before{content:attr(data-ph);color:#e5484d;opacity:.8;font-style:italic;font-weight:600}
@@ -329,15 +351,17 @@ header p{margin:0}
 .ed-acts .wide{grid-column:1/-1}
 /* layer on each page */
 .ed-layer{position:absolute;inset:0;z-index:4;container-type:inline-size;overflow:hidden;border-radius:inherit}
-#pages[data-tool=select] .ed-layer{pointer-events:none}
-#pages[data-tool=pen] .ed-layer,#pages[data-tool=rect] .ed-layer{cursor:crosshair}
-#pages[data-tool=text] .ed-layer{cursor:text}
+#pages[data-tool=select] .ed-layer,#pages[data-tool=multi] .ed-layer{pointer-events:none}
+#pages[data-tool=pen] .ed-layer,#pages[data-tool=rect] .ed-layer{cursor:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24'><path d='M12 1v22M1 12h22' stroke='%23000' stroke-width='1.6'/></svg>") 12 12,crosshair}
+#pages[data-tool=text] .ed-layer{cursor:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24'><path d='M8 3h8M12 3v18M8 21h8' stroke='%23000' stroke-width='1.6' fill='none'/></svg>") 12 12,text}
 #pages[data-tool=eraser] .ed-layer{cursor:none}
 .ed-obj{position:absolute;pointer-events:none}
 .ed-obj svg{display:block;width:100%;height:100%;overflow:visible}
 .ed-text{white-space:pre;line-height:1.25;width:max-content;font-family:"Noto Sans CJK SC","Microsoft YaHei",system-ui,sans-serif}
-.ed-text.editing{pointer-events:auto;outline:1.5px solid var(--accent);outline-offset:3px;cursor:text;min-width:.6em;min-height:1.25em;user-select:text;-webkit-user-select:text}
+.ed-text.editing{pointer-events:auto;outline:1.5px solid var(--accent);outline-offset:3px;cursor:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24'><path d='M8 3h8M12 3v18M8 21h8' stroke='%23000' stroke-width='1.6' fill='none'/></svg>") 12 12,text;min-width:.6em;min-height:1.25em;user-select:text;-webkit-user-select:text}
 .ed-sel{position:absolute;border:1.5px dashed #5b6cff;pointer-events:none;box-shadow:0 0 0 1px #fff9}
+.ed-sel.ed-grp{border:1px solid #5b6cffaa;background:#5b6cff12;box-shadow:none}
+.ed-sel.ed-marq{border:1.5px dashed #5b6cff;background:#5b6cff1f;box-shadow:none}
 .ed-handle{position:absolute;width:12px;height:12px;background:#fff;border:2px solid #5b6cff;border-radius:3px;pointer-events:auto;touch-action:none}
 .ed-handle[data-h=nw]{left:-7px;top:-7px;cursor:nwse-resize}
 .ed-handle[data-h=ne]{right:-7px;top:-7px;cursor:nesw-resize}
@@ -651,7 +675,8 @@ header h1{font-weight:800;letter-spacing:-.005em;background:none;-webkit-backgro
 <h2 data-i18n="edTitle">Sheet editor</h2>
 <div class="ed-body">
 <div class="ed-tools" role="group">
-<button type="button" class="ed-tool active" data-tool="select" data-i18n-title="toolSelect" title="Select"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l14 7-6 2-2 6z"/></svg><span data-i18n="toolSelect">Select</span></button>
+<button type="button" class="ed-tool active" data-tool="select" data-i18n-title="toolSelect" title="Mouse"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l14 7-6 2-2 6z"/></svg><span data-i18n="toolSelect">Mouse</span></button>
+<button type="button" class="ed-tool" data-tool="multi" data-i18n-title="toolMultiTitle" title="Select objects"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="12" height="12" rx="1" stroke-dasharray="3 2.2"/><path d="M12 11l8 3.2-3.6 1.4L14.8 19z"/></svg><span data-i18n="toolMulti">Select</span></button>
 <button type="button" class="ed-tool" data-tool="pen" data-i18n-title="toolPen" title="Pen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg><span data-i18n="toolPen">Pen</span></button>
 <button type="button" class="ed-tool" data-tool="text" data-i18n-title="toolText" title="Text"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7V4h16v3M9 20h6M12 4v16"/></svg><span data-i18n="toolText">Text</span></button>
 <button type="button" class="ed-tool" data-tool="rect" data-i18n-title="toolRect" title="Rectangle"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="6" width="16" height="12" rx="1"/></svg><span data-i18n="toolRect">Rectangle</span></button>
@@ -659,6 +684,7 @@ header h1{font-weight:800;letter-spacing:-.005em;background:none;-webkit-backgro
 </div>
 <div class="ed-opts">
 <p class="ed-hint" id="edHint" data-i18n="edHint">Pick a tool and draw on the sheet.</p>
+<p class="ed-hint" data-for="multi" hidden data-i18n="edMultiHint">Drag on an empty area to select objects, or click objects to add them. Drag any selected object to move them all, or drag a corner of the frame to resize them. Shift/Ctrl adds to the selection.</p>
 <div class="setting-option" data-for="pen text rect" hidden><label data-i18n="edColor" style="margin-top:0">Color</label>
 <div class="ed-sw" id="edSw"><button type="button" class="sw" data-c="#111111" title="#111111" style="background:#111111"></button><button type="button" class="sw" data-c="#e11d48" title="#e11d48" style="background:#e11d48"></button><button type="button" class="sw" data-c="#f59e0b" title="#f59e0b" style="background:#f59e0b"></button><button type="button" class="sw" data-c="#16a34a" title="#16a34a" style="background:#16a34a"></button><button type="button" class="sw" data-c="#2563eb" title="#2563eb" style="background:#2563eb"></button><button type="button" class="sw" data-c="#7c3aed" title="#7c3aed" style="background:#7c3aed"></button><input type="color" id="edColor" value="#111111" aria-label="Color"></div></div>
 <div class="setting-option" data-for="pen" hidden><div class="slider-head"><label for="edPen" data-i18n="edPenSize">Pen size</label><span class="value" id="edPenVal">3</span></div><input id="edPen" type="range" min="1" max="24" value="3"></div>
@@ -688,7 +714,7 @@ header h1{font-weight:800;letter-spacing:-.005em;background:none;-webkit-backgro
 <article class="glass gcard solo"><div><h3><span class="gnum">6</span><span data-l="en">Many sheets</span><span data-l="pl">Wiele arkuszy</span></h3><p data-l="en">When there are too many rows for one sheet, more A4 sheets are added automatically and a row that does not fit moves to the next sheet. Use the arrows under the preview or click a small numbered preview on its right to switch sheets. Download PDF and Print include all sheets.</p><p data-l="pl">Gdy wierszy jest za dużo na jeden arkusz, automatycznie dodawane są kolejne arkusze A4, a wiersz, który się nie mieści, przechodzi na następny. Strzałki pod podglądem lub małe ponumerowane podglądy po jego prawej stronie przełączają arkusze. Pobierz PDF i Drukuj obejmują wszystkie arkusze.</p></div></article>
 <article class="glass gcard solo"><div><h3><span class="gnum">7</span><span data-l="en">Print or save</span><span data-l="pl">Drukuj lub zapisz</span></h3><p data-l="en">Download PDF saves the sheet as a PDF named after your title. Print opens the print dialog: choose A4 and no margins. The EN and PL buttons at the top switch the language.</p><p data-l="pl">Pobierz PDF zapisuje arkusz jako plik PDF nazwany tak jak Twój tytuł. Drukuj otwiera okno drukowania: wybierz A4 i brak marginesów. Przyciski EN i PL na górze zmieniają język.</p></div></article>
 <article class="glass gcard solo"><div><h3><span class="gnum">8</span><span data-l="en">Unsupported characters and deleting rows</span><span data-l="pl">Nieobsługiwane znaki i usuwanie wierszy</span></h3><p data-l="en">A character with no pinyin or translation appears in a small box under the text field. Remove one with its X, or use Remove unsupported characters to clear them all (that button only shows up when there is something to remove). On the right of the preview, a small page marked with a red exclamation mark contains such a character. In the preview such a row has a red frame and a red tag: click the tag and type the pinyin and the translation yourself (you can also click the pinyin or translation above any row to change it, and that row becomes Edited too). The character becomes Edited: it gets a blue check mark and a blue frame instead of the red one, and its small page on the right gets a blue check mark too. You can also delete any row straight from the preview: point at it and click the red X on the right side of the row.</p><p data-l="pl">Znak bez pinyin lub tłumaczenia pojawia się w małym oknie pod polem tekstowym. Usuniesz go przyciskiem X albo przyciskiem Usuń nieobsługiwane znaki, który pokazuje się tylko wtedy, gdy jest co usuwać. Po prawej stronie podglądu mała strona z czerwonym wykrzyknikiem zawiera taki znak. W podglądzie taki wiersz ma czerwoną ramkę i czerwoną etykietę: kliknij etykietę i wpisz samodzielnie pinyin oraz tłumaczenie (możesz też kliknąć pinyin lub tłumaczenie nad dowolnym wierszem, aby je zmienić, a wiersz też stanie się Edytowany). Znak staje się Edytowany: dostaje niebieski ptaszek i niebieską ramkę zamiast czerwonej, a jego mała strona po prawej też dostaje niebieski ptaszek. Każdy wiersz możesz też usunąć prosto z podglądu: wskaż go i kliknij czerwone X po prawej stronie wiersza.</p></div></article>
-<article class="glass gcard solo"><div><h3><span class="gnum">9</span><span data-l="en">Sheet editor</span><span data-l="pl">Edytor arkusza</span></h3><p data-l="en">The editor on the far right has a pen (size and color), text (size, bold, italic), rectangles and an eraser. Choose Select to click any object, drag it around the sheet or drag a corner of its frame to resize it. Double-click a text to edit it. Delete removes the selected object. The chosen tool stays active after you draw; switch to Select to move objects. Everything you add is included in print and PDF.</p><p data-l="pl">Edytor po prawej stronie ma pisak (rozmiar i kolor), tekst (rozmiar, pogrubienie, kursywa), prostokąty i gumkę. Wybierz Zaznacz, aby kliknąć dowolny obiekt, przesunąć go po arkuszu albo przeciągnąć róg ramki i zmienić rozmiar. Dwuklik na tekście pozwala go edytować. Delete usuwa zaznaczony obiekt. Wybrane narzędzie pozostaje aktywne po narysowaniu; aby przesuwać obiekty, wybierz Zaznacz. Wszystko, co dodasz, trafia do druku i PDF.</p></div></article>
+<article class="glass gcard solo"><div><h3><span class="gnum">9</span><span data-l="en">Sheet editor</span><span data-l="pl">Edytor arkusza</span></h3><p data-l="en">The editor on the far right has a pen (size and color), text (size, bold, italic), rectangles and an eraser. Mouse is the plain pointer: it never selects, moves or changes anything you added. Delete removes the selected object. Select is the only tool that works on objects: drag a frame around one or several objects, or click them one by one, then drag any of them to move the whole group or drag a corner of the frame to resize it. Double-click a text to edit it. The chosen tool stays active after you draw. Everything you add is included in print and PDF.</p><p data-l="pl">Edytor po prawej stronie ma pisak (rozmiar i kolor), tekst (rozmiar, pogrubienie, kursywa), prostokąty i gumkę. Myszka to zwykły wskaźnik: nigdy nie zaznacza, nie przesuwa ani nie zmienia niczego, co dodałeś. Delete usuwa zaznaczony obiekt. Zaznacz to jedyne narzędzie działające na obiektach: narysuj ramkę wokół jednego lub kilku obiektów albo klikaj je po kolei, a potem przeciągnij dowolny z nich, aby przesunąć całą grupę, albo przeciągnij róg ramki, aby zmienić rozmiar. Dwuklik na tekście pozwala go edytować. Wybrane narzędzie pozostaje aktywne po narysowaniu. Wszystko, co dodasz, trafia do druku i PDF.</p></div></article>
 <article class="glass gcard solo"><div><h3><span class="gnum">10</span><span data-l="en">Save and upload templates</span><span data-l="pl">Zapisywanie i wczytywanie szablonów</span></h3><p data-l="en">Download template saves your characters, settings and drawings as a .txt file with a name you choose. Upload template opens a file picker that shows only .txt files and restores everything. Save template in browser keeps the template in your browser’s cookies; open the “Templates saved in browser” tab to load, overwrite, rename or delete saved templates.</p><p data-l="pl">Pobierz szablon zapisuje Twoje znaki, ustawienia i rysunki jako plik .txt o wybranej nazwie. Wczytaj szablon otwiera okno wyboru pliku, które pokazuje tylko pliki .txt, i przywraca wszystko. Zapisz szablon w przeglądarce zachowuje szablon w plikach cookie; w zakładce „Szablony zapisane w przeglądarce” możesz go wczytać, nadpisać, zmienić mu nazwę lub usunąć.</p></div></article>
 <div><button type="button" class="back" data-back><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><span data-l="en">Back to the generator</span><span data-l="pl">Wróć do generatora</span></button></div>
 </section>
@@ -711,8 +737,8 @@ header h1{font-weight:800;letter-spacing:-.005em;background:none;-webkit-backgro
 const $=id=>document.getElementById(id);
 let fontW=400,lang='en',nameMode='none',cur=0,pageCount=1,lastW=794,thT,custom={};
 const translations={
-en:{title:'Chinese Character Worksheet Generator',subtitle:'Made by Vauverq',settings:'Sheet settings',characters:'Chinese characters',charactersHint:'Enter characters or words. Each character gets its own practice row.',cleanBtn:'Remove unsupported characters',tplLabel:'Ready-made templates',clearAll:'Clear all',tplLvlAll:'All levels',tplLvl1:'Beginner',tplLvl2:'Intermediate',tplLvl3:'Advanced',tplBasic:'Basics',tplNumbers:'Numbers',tplFamily:'Family',grayLabel:'Gray tracing characters',blackLabel:'Black model characters',blankLabel:'Empty practice cells',repeatLabel:'Number of practice rows',none:'None',many:'Many',few:'Few',gridType:'Grid type',generate:'Update preview',showInfo:'Show pinyin and translation above each row',printHint:'Character size automatically fits each cell. The sheet is formatted for A4 printing.',preview:'Sheet preview',pdf:'Download PDF',print:'Print',sheetTitle:'汉字书写练习 · Character practice',name:'Name: ______________________________',nameClassText:'Name: ______________________  Class: ______',showTitle:'Show sheet title',fillLabel:'Fill the rest of the sheet with empty cells',page:'Page',infoSizeLabel:'Pinyin and translation size',small:'Small',large:'Large',betaNote:'Beta version: errors may occur, and the site is being improved.',createdBy:'Created by',aiNote:'made with ChatGPT and Claude',nameField:'Name field',sbTitle:'Title',sbNameCap:'Top-right field',sbAria:'Sheet title and name field',nameNone:'None',nameOnly:'Name',nameClass:'Name and class',footer:'Practice carefully and keep each character balanced.',ratio:'Per row: {b} black · {g} gray · {e} empty cells ({t} total).',emptyMessage:'Enter at least one Chinese character.',tplFood:'Food',tplActions:'Verbs',tplTime:'Time',saveTpl:'Download template',uploadTpl:'Upload template',saveTplTitle:'Download template',tplNameLabel:'Template name',tplDownload:'Download',cancel:'Cancel',tplDefaultName:'my-template',tplSaved:'Template downloaded: {n}.txt',tplLoaded:'Template loaded: {n}',tplBad:'This file is not a valid template.',tplBig:'The file is too large.',unsTitle:'Unsupported characters',unsHint:'No pinyin or translation is available for these characters. You can fill them in on the sheet preview.',unsRemove:'Remove {c}',removeRow:'Remove this row',unsPage:'This sheet contains unsupported characters',edTitle:'Sheet editor',toolSelect:'Select',toolPen:'Pen',toolText:'Text',toolRect:'Rectangle',toolEraser:'Eraser',edColor:'Color',edPenSize:'Pen size',edTextSize:'Text size',edBold:'Bold',edItalic:'Italic',edRectW:'Border width',edFill:'Fill (highlight)',edEraserSize:'Eraser size',edUndo:'Undo',edRedo:'Redo',edDelete:'Delete selected',edClear:'Clear this sheet',edHint:'Pick a tool and draw on the sheet. With Select, click an object to move it and drag a corner of its frame to resize it. Double-click a text to edit it. Everything you add is printed.',png:'Download PNG',grayOpLabel:'Gray character opacity',faint:'Faint',solid:'Solid',tplBody:'Body',tplPlaces:'Places',tplNature:'Nature',wmText:'Generator created by Vauverq',cuFill:'Add pinyin and translation',cuDone:'Edited',cuPopUns:'Unsupported character',cuPopEd:'Edited character',fwLabel:'Character font weight',fwThick:'Thick',fwMedium:'Medium',fwThin:'Thin',cuPopSup:'Edit pinyin and translation',cuPinyin:'Pinyin',cuMeaning:'Translation',cuSave:'Save',cuReset:'Reset',cuBoxEdited:'Edited characters',cuEditedHint:'Pinyin and translation entered by you in the preview.',cuPyPh:'e.g. nǐ hǎo',cuTrPh:'e.g. hello',tzHint:'Click the title to edit',tzHide:'Hide title',tzShow:'Show title',tbSaveBtn:'Save template in browser',tbSaveTitle:'Save template in browser',tbSaveOk:'Save',tbRenameTitle:'Rename template',tbRenameOk:'Rename',tbPanel:'Templates saved in browser',tbEmpty:'No templates saved in this browser yet.',tbLoad:'Load',tbUpdate:'Overwrite',tbRename:'Rename',tbDelete:'Delete',tbSure:'Click the button again to confirm.',tbSaved:'Saved in browser: {n}',tbUpdated:'Template updated: {n}',tbRenamed:'Renamed: {n}',tbDeleted:'Template deleted: {n}',tbFull:'Limit of {m} browser templates reached. Delete one first.',tbBig:'This template is too large for cookie storage. Use "Download template" to download it instead.',tbBad:'Could not read this saved template.'},
-pl:{title:'Generator arkuszy do pisania chińskich znaków',subtitle:'Made by Vauverq',settings:'Ustawienia arkusza',characters:'Chińskie znaki',charactersHint:'Wpisz znaki lub słowa. Każdy znak otrzyma osobny wiersz ćwiczeń.',cleanBtn:'Usuń nieobsługiwane znaki',tplLabel:'Gotowe szablony',clearAll:'Wyczyść wszystko',tplLvlAll:'Wszystkie poziomy',tplLvl1:'Początkujący',tplLvl2:'Średni',tplLvl3:'Zaawansowany',tplBasic:'Podstawy',tplNumbers:'Liczby',tplFamily:'Rodzina',grayLabel:'Szare znaki do obrysowywania',blackLabel:'Czarne znaki wzorcowe',blankLabel:'Puste kratki do ćwiczenia',repeatLabel:'Liczba wierszy ćwiczeń',none:'Brak',many:'Dużo',few:'Mało',gridType:'Rodzaj kratki',generate:'Odśwież podgląd',showInfo:'Pokaż pinyin i tłumaczenie nad każdym wierszem',printHint:'Rozmiar znaku automatycznie dopasowuje się do kratki. Arkusz jest przygotowany do druku A4.',preview:'Podgląd arkusza',pdf:'Pobierz PDF',print:'Drukuj',sheetTitle:'汉字书写练习 · Ćwiczenie pisania znaków',name:'Imię: ______________________________',nameClassText:'Imię: ______________________  Klasa: ______',showTitle:'Pokaż tytuł arkusza',fillLabel:'Wypełnij resztę arkusza pustymi kratkami',page:'Strona',infoSizeLabel:'Rozmiar pinyin i tłumaczenia',small:'Małe',large:'Duże',betaNote:'Wersja beta: mogą występować błędy, a strona jest ulepszana.',createdBy:'Stworzone przez',aiNote:'stworzone przy użyciu ChatGPT i Claude',nameField:'Pole na imię',sbTitle:'Tytuł',sbNameCap:'Pole w prawym rogu',sbAria:'Tytuł i pole na imię',nameNone:'Brak',nameOnly:'Imię',nameClass:'Imię i klasa',footer:'Pisz starannie i zachowuj proporcje każdego znaku.',ratio:'W każdym wierszu: {b} czarne · {g} szare · {e} puste kratki (łącznie {t}).',emptyMessage:'Wpisz przynajmniej jeden chiński znak.',tplFood:'Jedzenie',tplActions:'Czasowniki',tplTime:'Czas',saveTpl:'Pobierz szablon',uploadTpl:'Wczytaj szablon',saveTplTitle:'Pobierz szablon',tplNameLabel:'Nazwa szablonu',tplDownload:'Pobierz',cancel:'Anuluj',tplDefaultName:'moj-szablon',tplSaved:'Pobrano szablon: {n}.txt',tplLoaded:'Wczytano szablon: {n}',tplBad:'Ten plik nie jest poprawnym szablonem.',tplBig:'Plik jest zbyt duży.',unsTitle:'Nieobsługiwane znaki',unsHint:'Dla tych znaków brak pinyin lub tłumaczenia. Możesz je uzupełnić w podglądzie arkusza.',unsRemove:'Usuń {c}',removeRow:'Usuń ten wiersz',unsPage:'Ten arkusz zawiera nieobsługiwane znaki',edTitle:'Edytor arkusza',toolSelect:'Zaznacz',toolPen:'Pisak',toolText:'Tekst',toolRect:'Prostokąt',toolEraser:'Gumka',edColor:'Kolor',edPenSize:'Rozmiar pisaka',edTextSize:'Rozmiar tekstu',edBold:'Pogrubienie',edItalic:'Kursywa',edRectW:'Grubość obramowania',edFill:'Wypełnienie (zakreślacz)',edEraserSize:'Rozmiar gumki',edUndo:'Cofnij',edRedo:'Ponów',edDelete:'Usuń zaznaczony',edClear:'Wyczyść ten arkusz',edHint:'Wybierz narzędzie i rysuj po arkuszu. Narzędziem Zaznacz kliknij obiekt, aby go przesunąć, i przeciągnij róg ramki, aby zmienić rozmiar. Dwuklik na tekście pozwala go edytować. Wszystko, co dodasz, zostanie wydrukowane.',png:'Pobierz PNG',grayOpLabel:'Przezroczystość szarych znaków',faint:'Blade',solid:'Wyraźne',tplBody:'Ciało',tplPlaces:'Miejsca',tplNature:'Przyroda',wmText:'Generator stworzony przez Vauverq',cuFill:'Uzupełnij pinyin i tłumaczenie',cuDone:'Edytowane',cuPopUns:'Nieobsługiwany znak',cuPopEd:'Edytowany znak',fwLabel:'Grubość czcionki znaków',fwThick:'Gruba',fwMedium:'Średnia',fwThin:'Cienka',cuPopSup:'Edytuj pinyin i tłumaczenie',cuPinyin:'Pinyin',cuMeaning:'Tłumaczenie',cuSave:'Zapisz',cuReset:'Przywróć',cuBoxEdited:'Edytowane znaki',cuEditedHint:'Pinyin i tłumaczenie wpisane przez Ciebie w podglądzie.',cuPyPh:'np. nǐ hǎo',cuTrPh:'np. cześć',tzHint:'Kliknij tytuł, aby go edytować',tzHide:'Ukryj tytuł',tzShow:'Pokaż tytuł',tbSaveBtn:'Zapisz szablon w przeglądarce',tbSaveTitle:'Zapisz szablon w przeglądarce',tbSaveOk:'Zapisz',tbRenameTitle:'Zmień nazwę szablonu',tbRenameOk:'Zmień nazwę',tbPanel:'Szablony zapisane w przeglądarce',tbEmpty:'Brak szablonów zapisanych w tej przeglądarce.',tbLoad:'Wczytaj',tbUpdate:'Nadpisz',tbRename:'Zmień nazwę',tbDelete:'Usuń',tbSure:'Kliknij przycisk jeszcze raz, aby potwierdzić.',tbSaved:'Zapisano w przeglądarce: {n}',tbUpdated:'Zaktualizowano szablon: {n}',tbRenamed:'Zmieniono nazwę: {n}',tbDeleted:'Usunięto szablon: {n}',tbFull:'Osiągnięto limit {m} szablonów w przeglądarce. Najpierw usuń któryś.',tbBig:'Ten szablon jest za duży na pamięć cookies. Użyj „Pobierz szablon”, aby go pobrać.',tbBad:'Nie udało się odczytać tego szablonu.'}
+en:{title:'Chinese Character Worksheet Generator',subtitle:'Made by Vauverq',settings:'Sheet settings',characters:'Chinese characters',charactersHint:'Enter characters or words. Each character gets its own practice row.',cleanBtn:'Remove unsupported characters',tplLabel:'Ready-made templates',clearAll:'Clear all',tplLvlAll:'All levels',tplLvl1:'Beginner',tplLvl2:'Intermediate',tplLvl3:'Advanced',tplBasic:'Basics',tplNumbers:'Numbers',tplFamily:'Family',grayLabel:'Gray tracing characters',blackLabel:'Black model characters',blankLabel:'Empty practice cells',repeatLabel:'Number of practice rows',none:'None',many:'Many',few:'Few',gridType:'Grid type',generate:'Update preview',showInfo:'Show pinyin and translation above each row',printHint:'Character size automatically fits each cell. The sheet is formatted for A4 printing.',preview:'Sheet preview',pdf:'Download PDF',print:'Print',sheetTitle:'汉字书写练习 · Character practice',name:'Name: ______________________________',nameClassText:'Name: ______________________  Class: ______',showTitle:'Show sheet title',fillLabel:'Fill the rest of the sheet with empty cells',page:'Page',infoSizeLabel:'Pinyin and translation size',small:'Small',large:'Large',betaNote:'Beta version: errors may occur, and the site is being improved.',createdBy:'Created by',aiNote:'made with ChatGPT and Claude',nameField:'Name field',sbTitle:'Title',sbNameCap:'Top-right field',sbAria:'Sheet title and name field',nameNone:'None',nameOnly:'Name',nameClass:'Name and class',footer:'Practice carefully and keep each character balanced.',ratio:'Per row: {b} black · {g} gray · {e} empty cells ({t} total).',emptyMessage:'Enter at least one Chinese character.',tplFood:'Food',tplActions:'Verbs',tplTime:'Time',saveTpl:'Download template',uploadTpl:'Upload template',saveTplTitle:'Download template',tplNameLabel:'Template name',tplDownload:'Download',cancel:'Cancel',tplDefaultName:'my-template',tplSaved:'Template downloaded: {n}.txt',tplLoaded:'Template loaded: {n}',tplBad:'This file is not a valid template.',tplBig:'The file is too large.',unsTitle:'Unsupported characters',unsHint:'No pinyin or translation is available for these characters. You can fill them in on the sheet preview.',unsRemove:'Remove {c}',removeRow:'Remove this row',unsPage:'This sheet contains unsupported characters',edTitle:'Sheet editor',toolSelect:'Mouse',toolMulti:'Select',toolMultiTitle:'Select objects',edMultiHint:'Drag on an empty area to select several objects, or click objects to add them. Drag any selected object to move them all at once, or drag a corner of the frame to resize them. Click a selected object to deselect it; hold Shift or Ctrl to add a frame selection to the current one.',toolPen:'Pen',toolText:'Text',toolRect:'Rectangle',toolEraser:'Eraser',edColor:'Color',edPenSize:'Pen size',edTextSize:'Text size',edBold:'Bold',edItalic:'Italic',edRectW:'Border width',edFill:'Fill (highlight)',edEraserSize:'Eraser size',edUndo:'Undo',edRedo:'Redo',edDelete:'Delete selected',edClear:'Clear this sheet',edHint:'Pick a tool and draw on the sheet. The Mouse tool never touches anything you added; use Select to select, move and resize objects. Double-click a text to edit it. Everything you add is printed.',png:'Download PNG',grayOpLabel:'Gray character opacity',faint:'Faint',solid:'Solid',tplBody:'Body',tplPlaces:'Places',tplNature:'Nature',wmText:'Generator created by Vauverq',cuFill:'Add pinyin and translation',cuDone:'Edited',cuPopUns:'Unsupported character',cuPopEd:'Edited character',fwLabel:'Character font weight',fwThick:'Thick',fwMedium:'Medium',fwThin:'Thin',cuPopSup:'Edit pinyin and translation',cuPinyin:'Pinyin',cuMeaning:'Translation',cuSave:'Save',cuReset:'Reset',cuBoxEdited:'Edited characters',cuEditedHint:'Pinyin and translation entered by you in the preview.',cuPyPh:'e.g. nǐ hǎo',cuTrPh:'e.g. hello',tzHint:'Click the title to edit',tzHide:'Hide title',tzShow:'Show title',tbSaveBtn:'Save template in browser',tbSaveTitle:'Save template in browser',tbSaveOk:'Save',tbRenameTitle:'Rename template',tbRenameOk:'Rename',tbPanel:'Templates saved in browser',tbEmpty:'No templates saved in this browser yet.',tbLoad:'Load',tbUpdate:'Overwrite',tbRename:'Rename',tbDelete:'Delete',tbSure:'Click the button again to confirm.',tbSaved:'Saved in browser: {n}',tbUpdated:'Template updated: {n}',tbRenamed:'Renamed: {n}',tbDeleted:'Template deleted: {n}',tbFull:'Limit of {m} browser templates reached. Delete one first.',tbBig:'This template is too large for cookie storage. Use "Download template" to download it instead.',tbBad:'Could not read this saved template.',tone1:'Tone 1 (flat)',tone2:'Tone 2 (rising)',tone3:'Tone 3 (dip)',tone4:'Tone 4 (falling)',toneDel:'Remove tone',toneUml:'Diaeresis (ü)'},
+pl:{title:'Generator arkuszy do pisania chińskich znaków',subtitle:'Made by Vauverq',settings:'Ustawienia arkusza',characters:'Chińskie znaki',charactersHint:'Wpisz znaki lub słowa. Każdy znak otrzyma osobny wiersz ćwiczeń.',cleanBtn:'Usuń nieobsługiwane znaki',tplLabel:'Gotowe szablony',clearAll:'Wyczyść wszystko',tplLvlAll:'Wszystkie poziomy',tplLvl1:'Początkujący',tplLvl2:'Średni',tplLvl3:'Zaawansowany',tplBasic:'Podstawy',tplNumbers:'Liczby',tplFamily:'Rodzina',grayLabel:'Szare znaki do obrysowywania',blackLabel:'Czarne znaki wzorcowe',blankLabel:'Puste kratki do ćwiczenia',repeatLabel:'Liczba wierszy ćwiczeń',none:'Brak',many:'Dużo',few:'Mało',gridType:'Rodzaj kratki',generate:'Odśwież podgląd',showInfo:'Pokaż pinyin i tłumaczenie nad każdym wierszem',printHint:'Rozmiar znaku automatycznie dopasowuje się do kratki. Arkusz jest przygotowany do druku A4.',preview:'Podgląd arkusza',pdf:'Pobierz PDF',print:'Drukuj',sheetTitle:'汉字书写练习 · Ćwiczenie pisania znaków',name:'Imię: ______________________________',nameClassText:'Imię: ______________________  Klasa: ______',showTitle:'Pokaż tytuł arkusza',fillLabel:'Wypełnij resztę arkusza pustymi kratkami',page:'Strona',infoSizeLabel:'Rozmiar pinyin i tłumaczenia',small:'Małe',large:'Duże',betaNote:'Wersja beta: mogą występować błędy, a strona jest ulepszana.',createdBy:'Stworzone przez',aiNote:'stworzone przy użyciu ChatGPT i Claude',nameField:'Pole na imię',sbTitle:'Tytuł',sbNameCap:'Pole w prawym rogu',sbAria:'Tytuł i pole na imię',nameNone:'Brak',nameOnly:'Imię',nameClass:'Imię i klasa',footer:'Pisz starannie i zachowuj proporcje każdego znaku.',ratio:'W każdym wierszu: {b} czarne · {g} szare · {e} puste kratki (łącznie {t}).',emptyMessage:'Wpisz przynajmniej jeden chiński znak.',tplFood:'Jedzenie',tplActions:'Czasowniki',tplTime:'Czas',saveTpl:'Pobierz szablon',uploadTpl:'Wczytaj szablon',saveTplTitle:'Pobierz szablon',tplNameLabel:'Nazwa szablonu',tplDownload:'Pobierz',cancel:'Anuluj',tplDefaultName:'moj-szablon',tplSaved:'Pobrano szablon: {n}.txt',tplLoaded:'Wczytano szablon: {n}',tplBad:'Ten plik nie jest poprawnym szablonem.',tplBig:'Plik jest zbyt duży.',unsTitle:'Nieobsługiwane znaki',unsHint:'Dla tych znaków brak pinyin lub tłumaczenia. Możesz je uzupełnić w podglądzie arkusza.',unsRemove:'Usuń {c}',removeRow:'Usuń ten wiersz',unsPage:'Ten arkusz zawiera nieobsługiwane znaki',edTitle:'Edytor arkusza',toolSelect:'Myszka',toolMulti:'Zaznacz',toolMultiTitle:'Zaznacz obiekty',edMultiHint:'Przeciągnij po pustym miejscu, aby zaznaczyć kilka obiektów, albo klikaj obiekty, by je dodawać. Przeciągnij dowolny zaznaczony obiekt, aby przesunąć wszystkie naraz, albo róg ramki, aby zmienić rozmiar. Kliknięcie zaznaczonego obiektu odznacza go; z Shift lub Ctrl ramka dodaje się do bieżącego zaznaczenia.',toolPen:'Pisak',toolText:'Tekst',toolRect:'Prostokąt',toolEraser:'Gumka',edColor:'Kolor',edPenSize:'Rozmiar pisaka',edTextSize:'Rozmiar tekstu',edBold:'Pogrubienie',edItalic:'Kursywa',edRectW:'Grubość obramowania',edFill:'Wypełnienie (zakreślacz)',edEraserSize:'Rozmiar gumki',edUndo:'Cofnij',edRedo:'Ponów',edDelete:'Usuń zaznaczony',edClear:'Wyczyść ten arkusz',edHint:'Wybierz narzędzie i rysuj po arkuszu. Narzędzie Myszka nie wpływa na nic, co dodałeś; do zaznaczania, przesuwania i skalowania obiektów służy Zaznacz. Dwuklik na tekście pozwala go edytować. Wszystko, co dodasz, zostanie wydrukowane.',png:'Pobierz PNG',grayOpLabel:'Przezroczystość szarych znaków',faint:'Blade',solid:'Wyraźne',tplBody:'Ciało',tplPlaces:'Miejsca',tplNature:'Przyroda',wmText:'Generator stworzony przez Vauverq',cuFill:'Uzupełnij pinyin i tłumaczenie',cuDone:'Edytowane',cuPopUns:'Nieobsługiwany znak',cuPopEd:'Edytowany znak',fwLabel:'Grubość czcionki znaków',fwThick:'Gruba',fwMedium:'Średnia',fwThin:'Cienka',cuPopSup:'Edytuj pinyin i tłumaczenie',cuPinyin:'Pinyin',cuMeaning:'Tłumaczenie',cuSave:'Zapisz',cuReset:'Przywróć',cuBoxEdited:'Edytowane znaki',cuEditedHint:'Pinyin i tłumaczenie wpisane przez Ciebie w podglądzie.',cuPyPh:'np. nǐ hǎo',cuTrPh:'np. cześć',tzHint:'Kliknij tytuł, aby go edytować',tzHide:'Ukryj tytuł',tzShow:'Pokaż tytuł',tbSaveBtn:'Zapisz szablon w przeglądarce',tbSaveTitle:'Zapisz szablon w przeglądarce',tbSaveOk:'Zapisz',tbRenameTitle:'Zmień nazwę szablonu',tbRenameOk:'Zmień nazwę',tbPanel:'Szablony zapisane w przeglądarce',tbEmpty:'Brak szablonów zapisanych w tej przeglądarce.',tbLoad:'Wczytaj',tbUpdate:'Nadpisz',tbRename:'Zmień nazwę',tbDelete:'Usuń',tbSure:'Kliknij przycisk jeszcze raz, aby potwierdzić.',tbSaved:'Zapisano w przeglądarce: {n}',tbUpdated:'Zaktualizowano szablon: {n}',tbRenamed:'Zmieniono nazwę: {n}',tbDeleted:'Usunięto szablon: {n}',tbFull:'Osiągnięto limit {m} szablonów w przeglądarce. Najpierw usuń któryś.',tbBig:'Ten szablon jest za duży na pamięć cookies. Użyj „Pobierz szablon”, aby go pobrać.',tbBad:'Nie udało się odczytać tego szablonu.',tone1:'Ton 1 (płaski)',tone2:'Ton 2 (rosnący)',tone3:'Ton 3 (opadająco-rosnący)',tone4:'Ton 4 (opadający)',toneDel:'Usuń ton',toneUml:'Dwie kropki (ü)'}
 };
 function setLanguage(next){
  lang=next;document.documentElement.lang=next;
@@ -1334,12 +1360,24 @@ function addLines(cell,kind){
 function mkUnit(term,kind,total,black,gray,showInfo,info,nRows,uns,ed){
  const g=document.createElement('div');g.className='practice-group '+(showInfo?'joined':'spread');
  if(term){g.dataset.term=term;if(uns){g.classList.add('unsup');g.dataset.unsup='1'}else if(ed){g.classList.add('edited');g.dataset.edited='1'}}
+ let resetBox=null;
  if(showInfo&&info){
   const meta=document.createElement('div');meta.className='row-info';
   const a=document.createElement('span');a.className='pinyin';a.textContent=info[0]||(uns&&term?'':'—');
   const b=document.createElement('span');b.className='meaning';b.textContent=info[1];
   if(uns&&term){const T=translations[lang];a.dataset.ph=T.cuPinyin;b.dataset.ph=T.cuMeaning}
-  meta.append(a,b);g.appendChild(meta);
+  if(term&&custom[term]){
+   const c=custom[term],d=isSupported(term)?defaultInfo(term):['',''];
+   if(c[0]&&c[0]!==d[0])a.classList.add('py-edit');
+   if(c[1]&&c[1]!==d[1])b.classList.add('tr-edit');
+  }
+  meta.append(a,b);
+  if(a.classList.contains('py-edit')||b.classList.contains('tr-edit')){
+   const T=translations[lang],tag=document.createElement('div');tag.className='info-reset';
+   const rb=document.createElement('button');rb.type='button';rb.textContent='↺ '+T.cuReset;rb.title=T.cuReset;
+   tag.appendChild(rb);meta.appendChild(tag);resetBox=tag;
+  }
+  g.appendChild(meta);
  }
  const rowsWrap=document.createElement('div');rowsWrap.className='practice-rows';
  for(let r=0;r<(nRows||1);r++){
@@ -1357,7 +1395,9 @@ function mkUnit(term,kind,total,black,gray,showInfo,info,nRows,uns,ed){
  }
  g.appendChild(rowsWrap);
  if(term){const x=document.createElement('button');x.type='button';x.className='row-del';x.innerHTML='<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7"/></svg>';const l=translations[lang].removeRow;x.title=l;x.setAttribute('aria-label',l);rowsWrap.appendChild(x)}
- if(term&&(uns||ed)){
+ if(term&&ed&&resetBox){
+  const lb=document.createElement('span');lb.className='info-edited';lb.textContent=translations[lang].cuDone;resetBox.prepend(lb);
+ }else if(term&&(uns||ed)){
   const tr=translations[lang],tg=document.createElement('button');tg.type='button';tg.className='uns-tag';
   tg.innerHTML=ed?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v8M12 18.5h.01"/></svg>';
   const sp=document.createElement('span');sp.textContent=ed?tr.cuDone:tr.cuFill;tg.appendChild(sp);tg.title=tr.cuFill;tg.setAttribute('aria-label',tr.cuFill+': '+term);g.appendChild(tg);
@@ -1393,7 +1433,7 @@ function mkTitleZone(L){
 const infoPx=()=>+(8+($('infoSize').value-10)*16/90).toFixed(2);
 const infoPct=px=>10+(Math.min(24,Math.max(8,Number.isFinite(+px)?+px:12))-8)*90/16;
 function render(){
- commitEdit();closePop();drag=null;
+ commitEdit();closePop();if(toneBarDestroy)toneBarDestroy();drag=null;
  const terms=getTerms(),gray=+$('gray').value,black=$('black').checked?1:0,blank=+$('blank').value,repeats=+$('repeats').value,kind=$('style').value,total=gray+black+blank,showInfo=$('showInfo').checked;
  ['gray','blank','repeats'].forEach(id=>$(id+'Val').textContent=Math.round($(id).value));
  $('infoSizeVal').textContent=Math.round($('infoSize').value)+'%';
@@ -1456,7 +1496,7 @@ function render(){
 }
 function showPage(i){
  const pgs=[...$('pages').children];pageCount=pgs.length||1;const prev=cur;cur=Math.max(0,Math.min(i,pageCount-1));
- if(prev!==cur){commitEdit();closePop();if(ED.sel){ED.sel=null}}
+ if(prev!==cur){commitEdit();closePop();ED.sel=null;ED.ms=null}
  pgs.forEach((p,k)=>p.classList.toggle('current',k===cur));
  const th=[...document.querySelectorAll('.thumb')];th.forEach((b,k)=>b.classList.toggle('active',k===cur));
  $('prevPage').disabled=cur===0;$('nextPage').disabled=cur>=pageCount-1;
@@ -1488,7 +1528,7 @@ function buildThumbs(){
  [...$('pages').children].forEach((p,i)=>{
   const b=document.createElement('button');b.type='button';b.className='thumb';b.setAttribute('aria-label',translations[lang].page+' '+(i+1));
   const tin=document.createElement('div');tin.className='tin';tin.style.cssText=`width:${lastW}px;height:${H}px;transform:scale(${k})`;
-  const c=p.cloneNode(true);c.classList.remove('current');c.querySelectorAll('.ed-sel,.ed-ring,.row-del,.uns-tag,.uns-pop,.sheet-ghost,.tz-bar,.nz-pop,.tz-off').forEach(e=>e.remove());c.querySelectorAll('[contenteditable]').forEach(e=>{e.removeAttribute('contenteditable');e.removeAttribute('role');e.removeAttribute('aria-label')});c.style.cssText=`width:${lastW}px;height:${H}px;max-width:none`;
+  const c=p.cloneNode(true);c.classList.remove('current');c.querySelectorAll('.ed-sel,.ed-ring,.row-del,.uns-tag,.uns-pop,.sheet-ghost,.tz-bar,.nz-pop,.tz-off,.info-reset').forEach(e=>e.remove());c.querySelectorAll('[contenteditable]').forEach(e=>{e.removeAttribute('contenteditable');e.removeAttribute('role');e.removeAttribute('aria-label')});c.style.cssText=`width:${lastW}px;height:${H}px;max-width:none`;
   tin.appendChild(c);const sh=document.createElement('span');sh.className='tsh';sh.appendChild(tin);const n=document.createElement('b');n.textContent=i+1;
   b.append(sh,n);
   if(p.dataset.unsup){const w=document.createElement('i');w.className='warn';w.textContent='!';w.title=translations[lang].unsPage;b.appendChild(w);b.setAttribute('aria-label',translations[lang].page+' '+(i+1)+' – '+translations[lang].unsPage)}
@@ -1576,13 +1616,17 @@ document.querySelectorAll('.fw-choice').forEach(b=>b.addEventListener('click',()
 document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>animateSheet(()=>{nameMode=b.dataset.name;document.querySelectorAll('.seg button').forEach(x=>x.classList.toggle('active',x===b));render()})));
 /* ===================== Sheet editor ===================== */
 const BW=794,BH=1123,pagesEl=$('pages');
-const ED={tool:'select',color:'#111111',pen:3,fs:26,b:false,i:false,rw:3,fill:false,er:16,sel:null,undo:[],redo:[],pre:null};
+const ED={tool:'select',color:'#111111',pen:3,fs:26,b:false,i:false,rw:3,fill:false,er:16,sel:null,ms:null,undo:[],redo:[],pre:null};
 let ann={},nid=1,editing=null,drag=null;
 const clone=o=>JSON.parse(JSON.stringify(o));
 const snap=()=>JSON.stringify(ann);
 const r2=v=>Math.round(v*100)/100;
 const pc=(v,B)=>(v/B*100)+'%';
-const selObj=()=>ED.sel?((ann[ED.sel.p]||[]).find(o=>o.id===ED.sel.id)||null):null;
+const selObj=()=>ED.tool==='multi'?(()=>{const m=msObjs();return m.length===1?m[0]:null})():ED.sel?((ann[ED.sel.p]||[]).find(o=>o.id===ED.sel.id)||null):null;
+const XCUR=`url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24'><path d='M12 1v22M1 12h22' stroke='%23000' stroke-width='1.6'/></svg>") 12 12,crosshair`;
+const msObjs=pi=>{if(!ED.ms)return[];const p=pi==null?ED.ms.p:pi;if(ED.ms.p!==p)return[];const l=ann[p]||[];return l.filter(o=>ED.ms.ids.includes(o.id))};
+const inBB=(o,x,y,g)=>{const b=bb(o);return x>=b.x-g&&x<=b.x+b.w+g&&y>=b.y-g&&y<=b.y+b.h+g};
+const unionBB=os=>{let a=1e9,b=1e9,c=-1e9,d=-1e9;os.forEach(o=>{const q=bb(o);a=Math.min(a,q.x);b=Math.min(b,q.y);c=Math.max(c,q.x+q.w);d=Math.max(d,q.y+q.h)});return{x:a,y:b,w:c-a,h:d-b}};
 const layerOf=i=>{const p=pagesEl.children[i];return p?p.querySelector('.ed-layer'):null};
 function scheduleThumbs(){clearTimeout(thT);thT=setTimeout(buildThumbs,120)}
 function pushUndo(pre){if(pre===snap())return;ED.undo.push(pre);if(ED.undo.length>60)ED.undo.shift();ED.redo=[];edButtons();scheduleThumbs()}
@@ -1619,6 +1663,12 @@ function mkEl(o){
  return d;
 }
 function drawSel(L,pi){
+ if(ED.tool==='multi'&&ED.ms&&ED.ms.p===pi){
+  const os=msObjs(pi).filter(o=>o.w>0||o.t==='pen');
+  if(os.length>1)os.forEach(o=>{const b=bb(o),d=document.createElement('div');d.className='ed-sel';d.style.cssText=`left:${pc(b.x,BW)};top:${pc(b.y,BH)};width:${pc(b.w,BW)};height:${pc(b.h,BH)}`;L.appendChild(d)});
+  if(os.length){const g=unionBB(os),d=document.createElement('div');d.className='ed-sel'+(os.length>1?' ed-grp':'');d.style.cssText=`left:${pc(g.x,BW)};top:${pc(g.y,BH)};width:${pc(g.w,BW)};height:${pc(g.h,BH)}`;['nw','ne','sw','se'].forEach(h=>{const e=document.createElement('i');e.className='ed-handle';e.dataset.h=h;d.appendChild(e)});L.appendChild(d)}
+  return;
+ }
  if(!ED.sel||ED.sel.p!==pi)return;
  const o=selObj();if(!o||(editing&&editing.id===o.id)||!(o.w>0||o.t==='pen'))return;
  const b=bb(o),d=document.createElement('div');d.className='ed-sel';
@@ -1677,10 +1727,15 @@ function commitEdit(){
 
 /* tools */
 function setTool(t){
- commitEdit();ED.tool=t;pagesEl.dataset.tool=t;
+ commitEdit();const hadSel=!!(ED.sel||ED.ms);
+ const carry=(t==='multi'&&ED.sel)?{p:ED.sel.p,ids:[ED.sel.id]}:null;
+ ED.tool=t;pagesEl.dataset.tool=t;
+ pagesEl.querySelectorAll('.page').forEach(p=>p.style.cursor='');
+ if(t==='multi'){if(carry)ED.ms=carry}else ED.ms=null;
  if(t!=='eraser')pagesEl.querySelectorAll('.ed-ring').forEach(r=>r.style.display='none');
  document.querySelectorAll('.ed-tool').forEach(b=>b.classList.toggle('active',b.dataset.tool===t));
- if(t!=='select'&&ED.sel){ED.sel=null;paintLayer(cur)}
+ ED.sel=null;
+ if(hadSel)paintLayer(cur);
  updateEdUI();
 }
 function eraseAt(pi,x,y){
@@ -1709,13 +1764,13 @@ function moveRing(L,e){
 function cap(e){try{pagesEl.setPointerCapture(e.pointerId)}catch(_){}}
 
 pagesEl.addEventListener('pointerdown',e=>{
- if(e.button!==0||e.target.closest('.row-del,.uns-tag,.uns-pop,.info-editing')||e.target.closest('.ed-text.editing'))return;
+ if(e.button!==0||e.target.closest('.row-del,.uns-tag,.uns-pop,.info-editing,.info-reset')||e.target.closest('.ed-text.editing'))return;
  const pg=e.target.closest('.page.current');if(!pg)return;
  const L=pg.querySelector('.ed-layer');if(!L)return;
  const pi=cur,p=toBase(e,L),x=p[0],y=p[1],t=ED.tool,handle=e.target.closest('.ed-handle');
  if(handle){
-  const o=selObj();if(!o)return;
-  e.preventDefault();drag={m:'rs',h:handle.dataset.h,pi,id:o.id,o0:clone(o),b0:bb(o),pre:snap(),L};cap(e);return;
+  const mo=t==='multi'?msObjs(pi):[];if(!mo.length)return;
+  e.preventDefault();drag={m:'grs',h:handle.dataset.h,pi,ids:mo.map(o=>o.id),o0:mo.map(clone),b0:unionBB(mo),hasText:mo.some(o=>o.t==='text'),pre:snap(),L};cap(e);return;
  }
  const wasEd=!!editing;if(editing)commitEdit();
  if(wasEd&&t==='text')return;
@@ -1736,20 +1791,55 @@ pagesEl.addEventListener('pointerdown',e=>{
   ED.sel={p:pi,id:o.id};updateEdUI();startEdit(pi,o.id,pre,true);
  }else if(t==='eraser'){
   e.preventDefault();drag={m:'er',pi,pre:snap(),L,last:[x,y]};eraseAt(pi,x,y);moveRing(L,e);cap(e);
- }else{
-  let found=null;const so=selObj();
-  if(so&&ED.sel.p===pi){const b=bb(so);if(x>=b.x-4&&x<=b.x+b.w+4&&y>=b.y-4&&y<=b.y+b.h+4)found=so}
-  if(!found){const list=ann[pi]||[];for(let k=list.length-1;k>=0;k--)if(hit(list[k],x,y,7)){found=list[k];break}}
-  if(found){
-   e.preventDefault();ED.sel={p:pi,id:found.id};paintLayer(pi);updateEdUI();
-   drag={m:'mv',pi,id:found.id,o0:clone(found),sx:x,sy:y,pre:snap(),L};cap(e);
-  }else if(ED.sel){ED.sel=null;paintLayer(pi);updateEdUI()}
+ }else if(t==='multi'){
+  e.preventDefault();
+  const list=ann[pi]||[],cs=msObjs(pi);let found=null,wasSel=false;
+  for(let k=cs.length-1;k>=0;k--)if(inBB(cs[k],x,y,4)){found=cs[k];wasSel=true;break}
+  if(!found)for(let k=list.length-1;k>=0;k--)if(hit(list[k],x,y,7)){found=list[k];break}
+  let grp=false;
+  if(!found&&cs.length>1){const g=unionBB(cs);grp=x>=g.x-4&&x<=g.x+g.w+4&&y>=g.y-4&&y<=g.y+g.h+4}
+  if(found||grp){
+   if(found&&!wasSel)ED.ms={p:pi,ids:[...cs.map(o=>o.id),found.id]};
+   const mo=msObjs(pi);
+   drag={m:'gmv',pi,ids:mo.map(o=>o.id),o0:mo.map(clone),box:unionBB(mo),sx:x,sy:y,pre:snap(),L,moved:false,tog:(found&&wasSel)?found.id:null};
+   paintLayer(pi);updateEdUI();cap(e);
+  }else{
+   const el=document.createElement('div');el.className='ed-sel ed-marq';L.appendChild(el);
+   drag={m:'mq',pi,L,sx:x,sy:y,add:e.shiftKey||e.ctrlKey||e.metaKey,el};cap(e);
+  }
  }
 });
 function dragMove(e){
  const d=drag,q=toBase(e,d.L),x=q[0],y=q[1];
  const o=(ann[d.pi]||[]).find(z=>z.id===d.id);
  if(d.m==='er'){eraseAlong(d,x,y);return}
+ if(d.m==='mq'){
+  const x0=Math.max(0,Math.min(d.sx,x)),y0=Math.max(0,Math.min(d.sy,y)),x1=Math.min(BW,Math.max(d.sx,x)),y1=Math.min(BH,Math.max(d.sy,y));
+  d.el.style.cssText=`left:${pc(x0,BW)};top:${pc(y0,BH)};width:${pc(x1-x0,BW)};height:${pc(y1-y0,BH)}`;
+  d.r=[x0,y0,x1,y1];return;
+ }
+ if(d.m==='grs'){
+  const b=d.b0,h=d.h,ax=h.includes('w')?b.x+b.w:b.x,ay=h.includes('n')?b.y+b.h:b.y;
+  let w=Math.max(8,Math.abs(x-ax)),ht=Math.max(8,Math.abs(y-ay));
+  if(d.hasText){const s=Math.hypot(w,ht)/Math.hypot(b.w,b.h);w=b.w*s;ht=b.h*s}
+  const nb={x:h.includes('w')?ax-w:ax,y:h.includes('n')?ay-ht:ay,w,h:ht},sx=nb.w/b.w,sy=nb.h/b.h,su=Math.sqrt(sx*sy);
+  const list=ann[d.pi]||[];
+  d.ids.forEach((id,i)=>{
+   const t=list.find(z=>z.id===id),s0=d.o0[i];if(!t)return;
+   if(t.t==='pen')t.pts=s0.pts.map(p=>[r2(nb.x+(p[0]-b.x)*sx),r2(nb.y+(p[1]-b.y)*sy)]);
+   else if(t.t==='rect'){t.x=r2(nb.x+(s0.x-b.x)*sx);t.y=r2(nb.y+(s0.y-b.y)*sy);t.w=r2(s0.w*sx);t.h=r2(s0.h*sy)}
+   else{t.fs=Math.max(6,Math.min(400,r2(s0.fs*su)));t.x=r2(nb.x+(s0.x-b.x)*sx);t.y=r2(nb.y+(s0.y-b.y)*sy);t.w=s0.w*su;t.h=s0.h*su}
+  });
+  paintLayer(d.pi);return;
+ }
+ if(d.m==='gmv'){
+  if(!d.moved){if(Math.hypot(x-d.sx,y-d.sy)<3)return;d.moved=true}
+  const b0=d.box;let dx=x-d.sx,dy=y-d.sy;
+  dx=Math.max(-b0.x,Math.min(BW-b0.x-b0.w,dx));dy=Math.max(-b0.y,Math.min(BH-b0.y-b0.h,dy));
+  const list=ann[d.pi]||[];
+  d.ids.forEach((id,i)=>{const t=list.find(z=>z.id===id),s=d.o0[i];if(!t)return;if(t.t==='pen')t.pts=s.pts.map(p=>[r2(p[0]+dx),r2(p[1]+dy)]);else{t.x=r2(s.x+dx);t.y=r2(s.y+dy)}});
+  paintLayer(d.pi);return;
+ }
  if(!o)return;
  if(d.m==='pen'){
   const dx=x-d.last[0],dy=y-d.last[1],dist=Math.hypot(dx,dy);if(dist<1.2)return;
@@ -1779,6 +1869,25 @@ function dragMove(e){
 function dragEnd(e){
  const d=drag;if(!d)return;drag=null;
  try{pagesEl.releasePointerCapture(e.pointerId)}catch(_){}
+ if(d.m==='mq'){
+  d.el.remove();const r=d.r;
+  if(!r||(r[2]-r[0]<3&&r[3]-r[1]<3)){if(!d.add)ED.ms=null}
+  else{
+   const hitIds=(ann[d.pi]||[]).filter(o=>{
+    if(o.t==='pen'){const g=o.sw/2;return o.pts.some(p=>p[0]>=r[0]-g&&p[0]<=r[2]+g&&p[1]>=r[1]-g&&p[1]<=r[3]+g)}
+    const b=bb(o);if(b.x>r[2]||b.x+b.w<r[0]||b.y>r[3]||b.y+b.h<r[1])return false;
+    if(o.t==='rect'&&!o.fill&&r[0]>b.x+o.sw&&r[2]<b.x+b.w-o.sw&&r[1]>b.y+o.sw&&r[3]<b.y+b.h-o.sw)return false;
+    return true}).map(o=>o.id);
+   const prev=d.add?msObjs(d.pi).map(o=>o.id):[];
+   const ids=[...new Set([...prev,...hitIds])];
+   ED.ms=ids.length?{p:d.pi,ids}:null;
+  }
+  paintLayer(d.pi);updateEdUI();return;
+ }
+ if(d.m==='gmv'&&!d.moved&&d.tog!=null){
+  const ids=ED.ms?ED.ms.ids.filter(i=>i!==d.tog):[];ED.ms=ids.length?{p:d.pi,ids}:null;
+  paintLayer(d.pi);updateEdUI();return;
+ }
  const list=ann[d.pi]||[],o=list.find(z=>z.id===d.id);
  if(d.m==='rect'&&o){
   if(o.w<o.sw*2||o.h<o.sw*2)ann[d.pi]=list.filter(z=>z!==o);
@@ -1802,11 +1911,11 @@ pagesEl.addEventListener('pointermove',e=>{
  const pg=e.target.closest&&e.target.closest('.page.current');if(!pg)return;
  const L=pg.querySelector('.ed-layer');if(!L)return;
  moveRing(L,e);
- if(ED.tool==='select'){
-  const q=toBase(e,L),list=ann[cur]||[],so=selObj();let over=false;
-  if(so&&ED.sel.p===cur){const b=bb(so);over=q[0]>=b.x-4&&q[0]<=b.x+b.w+4&&q[1]>=b.y-4&&q[1]<=b.y+b.h+4}
-  if(!over)over=list.some(o=>hit(o,q[0],q[1],7));
-  pg.style.cursor=over?'move':'';
+ if(ED.tool==='multi'&&!drag){
+  const q=toBase(e,L),list=ann[cur]||[];
+  const cs=msObjs(cur),g=cs.length>1?unionBB(cs):null;
+  const over=cs.some(o=>inBB(o,q[0],q[1],4))||list.some(o=>hit(o,q[0],q[1],7))||(g&&q[0]>=g.x-4&&q[0]<=g.x+g.w+4&&q[1]>=g.y-4&&q[1]<=g.y+g.h+4);
+  pg.style.cursor=over?'move':XCUR;
  }
 });
 pagesEl.addEventListener('pointerleave',()=>{
@@ -1817,6 +1926,8 @@ pagesEl.addEventListener('pointerleave',()=>{
 pagesEl.addEventListener('pointerup',dragEnd);
 pagesEl.addEventListener('pointercancel',dragEnd);
 pagesEl.addEventListener('click',e=>{
+ const rs=e.target.closest('.info-reset button');
+ if(rs){const g=rs.closest('.practice-group');if(g&&g.dataset.term){commitEdit();delete custom[g.dataset.term];render()}return}
  const tg=e.target.closest('.uns-tag');
  if(tg){const g=tg.closest('.practice-group');if(g&&g.dataset.term)startTagEdit(g.dataset.term);return}
  const sp=e.target.closest('.row-info>span');
@@ -1825,7 +1936,7 @@ pagesEl.addEventListener('click',e=>{
  if(b){const g=b.closest('.practice-group');if(g&&g.dataset.term)removeTerm(g.dataset.term)}
 });
 pagesEl.addEventListener('dblclick',e=>{
- const pg=e.target.closest('.page.current');if(!pg||ED.tool!=='select')return;
+ const pg=pagesEl.querySelector('.page.current');if(!pg||ED.tool!=='multi')return;
  const L=pg.querySelector('.ed-layer');if(!L)return;
  const q=toBase(e,L),list=ann[cur]||[];
  for(let k=list.length-1;k>=0;k--){
@@ -1863,6 +1974,105 @@ function commitInfo(term,idx,val){
  }
  render();
 }
+/* tone picker: while pinyin is edited, the vowel being typed / hovered gets a bar with tones 1-4,
+   and (only when it already has a tone) a button that removes the tone */
+const PY_V={a:'āáǎà',e:'ēéěè',i:'īíǐì',o:'ōóǒò',u:'ūúǔù',ü:'ǖǘǚǜ',A:'ĀÁǍÀ',E:'ĒÉĚÈ',I:'ĪÍǏÌ',O:'ŌÓǑÒ',U:'ŪÚǓÙ',Ü:'ǕǗǙǛ'};
+const PY_BASE={};
+for(const b in PY_V){PY_BASE[b]=[b,0];[...PY_V[b]].forEach((c,k)=>{PY_BASE[c]=[b,k+1]})}
+let toneBarDestroy=null;
+function attachToneBar(el){
+ if(toneBarDestroy)toneBarDestroy();
+ const bar=document.createElement('div');bar.className='tone-bar';bar.hidden=true;
+ const mark=document.createElement('div');mark.className='tone-mark';mark.hidden=true;
+ document.body.append(mark,bar);
+ let hover=-1,hT=0,key='';
+ const txt=()=>el.textContent;
+ const rectOf=i=>{
+  const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let n,c=0;
+  while((n=w.nextNode())){
+   const L=n.nodeValue.length;
+   if(i<c+L){const r=document.createRange();r.setStart(n,i-c);r.setEnd(n,i-c+1);const b=r.getBoundingClientRect();return b.width||b.height?b:null}
+   c+=L;
+  }
+  return null;
+ };
+ const caret=()=>{
+  const sl=getSelection();if(!sl.rangeCount||!sl.isCollapsed||!el.contains(sl.anchorNode))return -1;
+  const r=document.createRange();r.selectNodeContents(el);r.setEnd(sl.anchorNode,sl.anchorOffset);return r.toString().length;
+ };
+ const activeIdx=()=>{
+  const t=txt();
+  if(hover>=0&&PY_BASE[t[hover]])return hover;
+  const c=caret();
+  if(c>0&&PY_BASE[t[c-1]])return c-1;
+  if(c>=0&&PY_BASE[t[c]])return c;
+  return -1;
+ };
+ const hide=()=>{bar.hidden=true;mark.hidden=true;key=''};
+ function apply(i,ch){
+  const t=txt();el.textContent=t.slice(0,i)+ch+t.slice(i+1);
+  const n=el.firstChild;if(n){const r=document.createRange();r.setStart(n,Math.min(i+1,n.nodeValue.length));r.collapse(true);const sl=getSelection();sl.removeAllRanges();sl.addRange(r)}
+  update();
+ }
+ function update(){
+  if(!el.isConnected){destroy();return}
+  const i=activeIdx();if(i<0){hide();return}
+  const rc=rectOf(i);if(!rc){hide();return}
+  const ch=txt()[i],[base,cur]=PY_BASE[ch],k=i+'|'+ch;
+  if(k!==key){
+   key=k;const T=translations[lang],btns=[];
+   const UML={u:'ü','ü':'u',U:'Ü','Ü':'U'};
+   if(UML[base]){
+    const u=document.createElement('button');u.type='button';u.className='uml'+(base==='ü'||base==='Ü'?' on':'');u.textContent='¨';u.title=T.toneUml;u.setAttribute('aria-label',T.toneUml);
+    u.addEventListener('pointerdown',e=>{e.preventDefault();const o=UML[base];apply(i,cur?PY_V[o][cur-1]:o)});
+    const sp=document.createElement('i');sp.className='sep';
+    btns.push(u,sp);
+   }
+   for(let n=1;n<=4;n++){
+    const b=document.createElement('button');b.type='button';b.textContent=PY_V[base][n-1];b.title=T['tone'+n];b.setAttribute('aria-label',T['tone'+n]);
+    if(cur===n)b.classList.add('on');
+    b.addEventListener('pointerdown',e=>{e.preventDefault();apply(i,PY_V[base][n-1])});
+    btns.push(b);
+   }
+   if(cur>0){
+    const d=document.createElement('button');d.type='button';d.className='del';d.textContent='✕';d.title=T.toneDel;d.setAttribute('aria-label',T.toneDel);
+    d.addEventListener('pointerdown',e=>{e.preventDefault();apply(i,base)});
+    btns.push(d);
+   }
+   bar.replaceChildren(...btns);
+  }
+  mark.hidden=false;bar.hidden=false;
+  mark.style.cssText=`left:${rc.left}px;top:${rc.top}px;width:${rc.width}px;height:${rc.height}px`;
+  const bw=bar.offsetWidth,bh=bar.offsetHeight,vw=document.documentElement.clientWidth;
+  let x=rc.left+rc.width/2-bw/2;x=Math.max(4,Math.min(x,vw-bw-4));
+  let y=rc.top-bh-6;if(y<4)y=rc.bottom+6;
+  bar.style.left=x+'px';bar.style.top=y+'px';
+ }
+ const clearHover=()=>{hover=-1;update()};
+ const later=()=>{clearTimeout(hT);hT=setTimeout(clearHover,350)};
+ const onMove=e=>{
+  const t=txt();let hit=-1;
+  for(let i=0;i<t.length;i++){
+   if(!PY_BASE[t[i]])continue;
+   const r=rectOf(i);if(r&&e.clientX>=r.left-1&&e.clientX<=r.right+1&&e.clientY>=r.top-3&&e.clientY<=r.bottom+3){hit=i;break}
+  }
+  if(hit>=0){clearTimeout(hT);if(hit!==hover){hover=hit;update()}}else if(hover>=0)later();
+ };
+ const ev=['input','keyup','pointerup'];
+ ev.forEach(n=>el.addEventListener(n,update));
+ el.addEventListener('pointermove',onMove);el.addEventListener('pointerleave',later);
+ bar.addEventListener('pointerenter',()=>clearTimeout(hT));bar.addEventListener('pointerleave',later);
+ const onSel=()=>update(),onWin=()=>update();
+ document.addEventListener('selectionchange',onSel);
+ addEventListener('scroll',onWin,true);addEventListener('resize',onWin);
+ function destroy(){
+  clearTimeout(hT);
+  document.removeEventListener('selectionchange',onSel);removeEventListener('scroll',onWin,true);removeEventListener('resize',onWin);
+  bar.remove();mark.remove();if(toneBarDestroy===destroy)toneBarDestroy=null;
+ }
+ toneBarDestroy=destroy;
+ update();
+}
 function startInfoEdit(el,g,idx){
  closePop();commitEdit();
  const term=g.dataset.term;
@@ -1871,7 +2081,7 @@ function startInfoEdit(el,g,idx){
  el.classList.add('info-editing');
  el.contentEditable='plaintext-only';if(el.contentEditable!=='plaintext-only')el.contentEditable='true';
  let done=false;
- const finish=(save,next)=>{if(done)return;done=true;if(save){commitInfo(term,idx,el.textContent);if(next!=null)setTimeout(()=>focusInfo(term,next),0)}else render()};
+ const finish=(save,next)=>{if(done)return;done=true;if(toneBarDestroy)toneBarDestroy();if(save){commitInfo(term,idx,el.textContent);if(next!=null)setTimeout(()=>focusInfo(term,next),0)}else render()};
  el.addEventListener('blur',()=>finish(true));
  el.addEventListener('keydown',ev=>{ev.stopPropagation();
   if(ev.key==='Enter'){ev.preventDefault();finish(true,idx===0&&g.dataset.unsup?1:null)}
@@ -1880,40 +2090,43 @@ function startInfoEdit(el,g,idx){
  el.addEventListener('paste',ev=>{ev.preventDefault();const t=(ev.clipboardData||window.clipboardData).getData('text').replace(/\s+/g,' ');document.execCommand('insertText',false,t)});
  el.focus();
  const r=document.createRange();r.selectNodeContents(el);const sl=getSelection();sl.removeAllRanges();sl.addRange(r);
+ if(idx===0)attachToneBar(el);
 }
 
 /* undo / delete / clear */
 function afterRestore(){if(!selObj())ED.sel=null;paintAll();updateEdUI();scheduleThumbs()}
 function undo(){commitEdit();if(!ED.undo.length)return;ED.redo.push(snap());ann=JSON.parse(ED.undo.pop());afterRestore()}
 function redo(){commitEdit();if(!ED.redo.length)return;ED.undo.push(snap());ann=JSON.parse(ED.redo.pop());afterRestore()}
-function delSel(){const o=selObj();if(!o)return;const pre=snap();ann[ED.sel.p]=ann[ED.sel.p].filter(q=>q!==o);ED.sel=null;paintLayer(cur);pushUndo(pre);updateEdUI()}
+function delSel(){
+ if(ED.tool==='multi'||(!ED.sel&&ED.ms)){const os=msObjs();if(!os.length)return;const pre=snap(),p=ED.ms.p;ann[p]=(ann[p]||[]).filter(q=>!os.includes(q));ED.ms=null;paintLayer(p);pushUndo(pre);updateEdUI();return}
+ const o=selObj();if(!o)return;const pre=snap();ann[ED.sel.p]=ann[ED.sel.p].filter(q=>q!==o);ED.sel=null;paintLayer(cur);pushUndo(pre);updateEdUI()}
 $('edUndo').addEventListener('click',undo);
 $('edRedo').addEventListener('click',redo);
 $('edDel').addEventListener('click',delSel);
-$('edClear').addEventListener('click',()=>{commitEdit();const pre=snap();ann[cur]=[];ED.sel=null;paintLayer(cur);pushUndo(pre);updateEdUI()});
+$('edClear').addEventListener('click',()=>{commitEdit();const pre=snap();ann[cur]=[];ED.sel=null;ED.ms=null;paintLayer(cur);pushUndo(pre);updateEdUI()});
 addEventListener('keydown',e=>{
  if(!$('guide').hidden||!$('saveModal').hidden)return;
  const t=e.target;if(t.closest&&t.closest('input,textarea,select,[contenteditable]'))return;
  const k=(e.key||'').toLowerCase(),mod=e.ctrlKey||e.metaKey;
  if(mod&&k==='z'&&!e.shiftKey){e.preventDefault();undo();return}
  if(mod&&(k==='y'||(k==='z'&&e.shiftKey))){e.preventDefault();redo();return}
- if((e.key==='Delete'||e.key==='Backspace')&&ED.sel){e.preventDefault();delSel();return}
- if(e.key==='Escape'&&ED.sel){ED.sel=null;paintLayer(cur);updateEdUI()}
+ if((e.key==='Delete'||e.key==='Backspace')&&(ED.sel||msObjs().length)){e.preventDefault();delSel();return}
+ if(e.key==='Escape'&&(ED.sel||ED.ms)){ED.sel=null;ED.ms=null;paintLayer(cur);updateEdUI()}
 });
 
 /* toolbar state + controls */
-function edButtons(){$('edUndo').disabled=!ED.undo.length;$('edRedo').disabled=!ED.redo.length;$('edDel').disabled=!selObj()}
+function edButtons(){$('edUndo').disabled=!ED.undo.length;$('edRedo').disabled=!ED.redo.length;$('edDel').disabled=!selObj()&&!msObjs().length}
 function updateEdUI(){
  const o=selObj();
  if(o){ED.color=hex7(o.c);if(o.t==='pen')ED.pen=o.sw;else if(o.t==='rect'){ED.rw=o.sw;ED.fill=!!o.fill}else{ED.fs=Math.round(o.fs);ED.b=!!o.b;ED.i=!!o.i}}
- const k=ED.tool==='select'?(o?o.t:''):ED.tool;
+ const k=ED.tool==='multi'?(o?o.t:'multi'):ED.tool;
  document.querySelectorAll('#editor [data-for]').forEach(el=>{el.hidden=!el.dataset.for.split(' ').includes(k)});
  $('edHint').hidden=!!k;
  $('edColor').value=ED.color;
  document.querySelectorAll('#edSw .sw').forEach(b=>b.classList.toggle('on',b.dataset.c===ED.color));
  [['edPen','pen'],['edFs','fs'],['edRw','rw'],['edEr','er']].forEach(([id,key])=>{const el=$(id);el.value=ED[key];$(id+'Val').textContent=ED[key];paintRange(el)});
  $('edBold').classList.toggle('on',ED.b);$('edItalic').classList.toggle('on',ED.i);$('edFill').checked=ED.fill;
- pagesEl.style.touchAction=(ED.sel||['pen','rect','eraser'].includes(ED.tool))?'none':'';
+ pagesEl.style.touchAction=(ED.sel||['pen','rect','eraser','multi'].includes(ED.tool))?'none':'';
  edButtons();scheduleSave();
 }
 function applyStyle(){
@@ -1923,7 +2136,7 @@ function applyStyle(){
  else if(o.t==='rect'){o.sw=ED.rw;o.fill=ED.fill}
  else{o.fs=ED.fs;o.b=ED.b;o.i=ED.i}
  if(editing&&editing.id===o.id){textStyle(editing.el,o);return}
- paintLayer(ED.sel.p);
+ paintLayer(ED.sel?ED.sel.p:ED.ms.p);
 }
 function styleLive(){if(!selObj())return;if(ED.pre==null)ED.pre=snap();applyStyle()}
 function styleEnd(){if(ED.pre!=null){const p=ED.pre;ED.pre=null;pushUndo(p)}updateEdUI()}
@@ -1984,7 +2197,7 @@ function applyTpl(d){
  document.querySelectorAll('input[type=range]').forEach(paintRange);
  custom={};
  if(d.custom&&typeof d.custom==='object'&&!Array.isArray(d.custom))Object.keys(d.custom).slice(0,300).forEach(k=>{const v=d.custom[k];if(k.length<=24&&Array.isArray(v)&&typeof v[0]==='string'&&typeof v[1]==='string'&&v[0].trim()&&v[1].trim())custom[k]=[v[0].slice(0,60),v[1].slice(0,120)]});
- ann=cleanAnn(d.annotations);ED.sel=null;ED.undo=[];ED.redo=[];editing=null;drag=null;
+ ann=cleanAnn(d.annotations);ED.sel=null;ED.ms=null;ED.undo=[];ED.redo=[];editing=null;drag=null;
  $('cleanMsg').textContent='';
  render();updateEdUI();
 }
@@ -2201,13 +2414,13 @@ $('tbToggle').addEventListener('click',()=>tbToggle());
 $('tbList').addEventListener('scroll',tbTipHide);addEventListener('scroll',tbTipHide,{passive:true});
 renderTb();
 
-$('print').addEventListener('click',()=>{commitEdit();closePop();ED.sel=null;paintLayer(cur);updateEdUI();window.print()});
+$('print').addEventListener('click',()=>{commitEdit();closePop();ED.sel=null;ED.ms=null;paintLayer(cur);updateEdUI();window.print()});
 $('prevPage').addEventListener('click',()=>showPage(cur-1));
 $('nextPage').addEventListener('click',()=>showPage(cur+1));
 const loadScript=src=>new Promise((ok,fail)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=fail;document.head.appendChild(s)});
 $('png').addEventListener('click',async()=>{
  const btn=$('png'),host=$('pages');if(host.children.length!==1)return;
- btn.classList.add('busy');commitEdit();closePop();ED.sel=null;paintLayer(cur);updateEdUI();
+ btn.classList.add('busy');commitEdit();closePop();ED.sel=null;ED.ms=null;paintLayer(cur);updateEdUI();
  try{
   if(!window.html2canvas)await loadScript('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
   host.classList.add('capturing');
@@ -2225,7 +2438,7 @@ $('png').addEventListener('click',async()=>{
 });
 $('pdf').addEventListener('click',async()=>{
  const btn=$('pdf'),host=$('pages');btn.classList.add('busy');
- commitEdit();closePop();ED.sel=null;paintLayer(cur);updateEdUI();
+ commitEdit();closePop();ED.sel=null;ED.ms=null;paintLayer(cur);updateEdUI();
  try{
   if(!window.html2canvas)await loadScript('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
   if(!window.jspdf)await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
