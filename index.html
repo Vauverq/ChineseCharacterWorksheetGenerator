@@ -1527,7 +1527,29 @@ function animateSheet(change){
  if(was.rows&&n.rows){const d=was.rows.y-rel(n.rows,pg).y;if(Math.abs(d)>1)n.rows.animate([{transform:`translateY(${d}px)`},{transform:'none'}],opt)}
 }
 $('showTitle').addEventListener('input',()=>animateSheet(render));
-['chars','gray','grayOp','black','blank','repeats','style','showInfo','infoSize','fill'].forEach(id=>$(id).addEventListener('input',render));
+['chars','gray','black','blank','repeats','style','showInfo','fill'].forEach(id=>$(id).addEventListener('input',render));
+/* Light sliders: while dragging only a CSS variable is changed (one frame, no sheet rebuild),
+   so the thumb glides smoothly. The heavy render() runs once, when the slider is released. */
+const rootStyle=document.documentElement.style;
+let opRaf=0,infoRaf=0;
+$('grayOp').addEventListener('input',()=>{
+ if(opRaf)return;
+ opRaf=requestAnimationFrame(()=>{
+  opRaf=0;const v=+$('grayOp').value;
+  rootStyle.setProperty('--gop',v/100);$('grayOpDemo').style.opacity=v/100;$('grayOpVal').textContent=Math.round(v)+'%';
+  scheduleSave();
+ });
+});
+$('infoSize').addEventListener('input',()=>{
+ if(infoRaf)return;
+ infoRaf=requestAnimationFrame(()=>{
+  infoRaf=0;
+  rootStyle.setProperty('--info',infoPx());$('infoSizeVal').textContent=Math.round($('infoSize').value)+'%';
+ });
+});
+/* on release: re-measure and re-paginate once (text size can change row heights) */
+$('infoSize').addEventListener('change',()=>{cancelAnimationFrame(infoRaf);infoRaf=0;render()});
+$('grayOp').addEventListener('change',()=>{cancelAnimationFrame(opRaf);opRaf=0;render()});
 let ttT;$('titleText').addEventListener('input',()=>{clearTimeout(ttT);ttT=setTimeout(render,140)});
 $('titleText').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key==='Escape'){e.preventDefault();e.target.blur()}});
 document.querySelectorAll('.grid-choice').forEach(button=>button.addEventListener('click',()=>{ $('style').value=button.dataset.style; document.querySelectorAll('.grid-choice').forEach(item=>{const active=item===button;item.classList.toggle('active',active);item.setAttribute('aria-pressed',String(active));});render(); }));
