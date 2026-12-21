@@ -99,7 +99,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent2);outlin
 @keyframes rip{to{transform:scale(1);opacity:0}}
 .preview-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 2px 12px;padding:10px 12px 10px 18px;border-radius:20px}
 .preview-top h2{font-size:17px;margin:0}
-.preview-body{display:grid;grid-template-columns:minmax(0,1fr) 108px;gap:18px;align-items:start}
+.preview-body{display:grid;grid-template-columns:minmax(0,1fr) 144px;gap:8px;align-items:start}
 .stage{min-width:0}
 .page{display:none}.page.current{display:block}
 .capturing .page{display:block!important;margin-bottom:20px}
@@ -108,13 +108,20 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent2);outlin
 .pager span{font-weight:700;font-variant-numeric:tabular-nums;min-width:96px;text-align:center}
 .pager button{padding:8px 12px}.pager svg{width:18px;height:18px;display:block;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 button:disabled{opacity:.35;pointer-events:none}
-.thumbs{display:flex;flex-direction:column;gap:14px;position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto;padding:6px;scrollbar-width:thin}
-.thumb{flex:none;width:108px;height:151px;padding:0;border-radius:7px;border:2px solid #ffffff30;background:#fff;box-shadow:0 8px 20px #0006}
-.thumb.active{border-color:var(--accent);box-shadow:0 0 0 3px #8fa2ff40,0 8px 24px #5b6cff66}
+.thumbs{display:flex;flex-direction:column;gap:14px;align-items:center;position:sticky;top:4px;max-height:min(calc(100vh - 8px),calc(var(--thumbs-h,100vh) + 24px));margin:calc(var(--thumbs-top,0px) - 12px) 0 calc(var(--thumbs-gap,12px) - 12px);clip-path:inset(var(--clip-top,0px) 0 var(--clip-bottom,0px));overflow:hidden auto;padding:12px;scrollbar-width:thin;scrollbar-gutter:stable}
+.thumb{flex:none;width:108px;height:151px;padding:0;border:0;border-radius:10px;background:transparent;box-shadow:none}
+.thumb .tsh{position:absolute;inset:0;overflow:hidden;border-radius:7px;background:#fff}
+.thumb{box-shadow:0 0 7px #000a;transition:transform .2s ease-out,box-shadow .2s ease-out!important}
+.thumb:hover{background:transparent;filter:none;transform:scale(1.02);box-shadow:0 0 10px 2px #9db0ff}
+.thumb.active{box-shadow:0 0 9px 3px #7c8fff,0 0 5px 1px #6ee7f9}
+.thumb.active .tsh:after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 2px #6c7dff;pointer-events:none}
+.thumb:focus-visible{outline-offset:-2px}
+.thumb b{right:6px;bottom:6px;min-width:24px;height:24px;padding:0 7px;border-radius:9px;font:750 13px/22px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums;text-align:center;color:#eef2ff;background:linear-gradient(145deg,#333d6b,#141b38);border:1px solid #8fa2ff80;box-shadow:inset 0 1px 0 #ffffff30,0 2px 7px #0006}
+.thumb.active b{background:linear-gradient(135deg,#5b6cff,#3d9bd6);border-color:#ffffffb3;color:#fff;box-shadow:inset 0 1px 0 #ffffff50,0 2px 10px #5b6cff99}
 .thumb .tin{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none}
 .thumb .page{display:block!important;box-shadow:none;border-radius:0;margin:0}
 .thumb b{position:absolute;right:5px;bottom:5px;z-index:2;background:#000c;color:#fff;font-size:11px;line-height:1;border-radius:8px;padding:3px 7px}
-@media(max-width:700px){.preview-body{grid-template-columns:1fr}.thumbs{flex-direction:row;position:static;max-height:none}}
+@media(max-width:700px){.preview-body{grid-template-columns:1fr}.thumbs{flex-direction:row;position:static;max-height:none;margin:0;padding:12px;clip-path:none;overflow:auto}}
 .paper{background:var(--paper);color:#171717;container-type:inline-size;width:100%;max-width:794px;aspect-ratio:210/297;margin:0 auto;--pad:34px;padding:34px 34px 33px;border-radius:10px;box-shadow:0 30px 80px #000a,0 0 0 1px #ffffff30,0 0 70px #5b6cff30}
 .sheet-title[hidden]{display:none}
 .sheet-title{flex-wrap:wrap;display:flex;justify-content:space-between;gap:15px;align-items:end;border-bottom:1px solid #dfe3e8;padding-bottom:12px;margin-bottom:18px}
@@ -132,6 +139,8 @@ input[type=text]{margin-top:10px}input[type=text]:focus{outline:0;border-color:v
 .cell{aspect-ratio:1;position:relative;isolation:isolate;display:flex;align-items:center;justify-content:center;border:1px solid #9da5b1;color:#c5c9d0;font-family:"Noto Sans SC","Noto Sans CJK SC","Microsoft YaHei","SimSun",sans-serif;font-size:calc(70cqw / var(--cols));line-height:1;min-width:0;overflow:hidden;transition:background-color .2s,box-shadow .2s}
 .cell.empty:hover{background-color:#eef1ff;box-shadow:inset 0 0 0 1px #8fa2ff}
 .cell .ln{position:absolute;pointer-events:none;border:0 dashed #d1d5dc;z-index:0}
+.cell .ln.dt{left:50%;top:50%;width:3px;height:3px;margin:-1.5px 0 0 -1.5px;border:0;border-radius:50%;background:#a3aab6;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.grid-sample.dot{background-image:radial-gradient(circle,#8f98a8 1.5px,transparent 2px)}
 .cell .lv{left:50%;top:0;height:100%;border-left-width:1px}
 .cell .lh{top:50%;left:0;width:100%;border-top-width:1px}
 .cell .ld{top:50%;left:-20.7%;width:141.4%;border-top-width:1px}
@@ -216,6 +225,7 @@ header p{margin:0}
 .row-del:before{content:"";position:absolute;left:0;top:0;bottom:0;width:42%;background:linear-gradient(90deg,#ffffffb0,transparent);pointer-events:none}
 .row-del svg{position:relative;width:clamp(8px,calc(var(--pad,34px) - 22px),12px);height:clamp(8px,calc(var(--pad,34px) - 22px),12px);display:block;fill:none;stroke:#e5484d;stroke-width:3.2;stroke-linecap:round;filter:drop-shadow(0 1px 1px #e5484d55);transition:transform .2s}
 .practice-group:hover .row-del,.practice-group.hov .row-del,.practice-group.unsup .row-del{opacity:1;pointer-events:auto}
+.row-del{transition:opacity .18s,transform .22s ease-out,box-shadow .22s ease-out,background-color .22s ease-out!important}
 .row-del:active{transform:scale(.94)}
 .row-del:hover{transform:scale(1.07);background:linear-gradient(180deg,#fffffff0 0%,#ffffff80 38%,#ffffff40 100%),linear-gradient(145deg,#ff6b7a66,#e5484d40);box-shadow:inset 0 1px 0 #fff,inset 0 -1px 0 #e5484d55,inset 1px 0 0 #ffffffb3,0 0 0 1px #e5484d88,0 4px 14px #00000038,0 0 16px #e5484d55}
 .row-del:hover svg{transform:scale(1.18)}
@@ -399,6 +409,30 @@ input.tb-name:focus{outline:0;background:#0a1226a6;border-color:var(--accent);bo
 .capturing .tz:after,.thumb .tz:after{display:none!important}
 .capturing .tz-edit,.thumb .tz-edit{background:none!important;box-shadow:none!important}
 @media print{.sheetbar,.tz:after{display:none!important}.tz-edit{background:none!important;box-shadow:none!important}}
+/* compact bar */
+.sheetbar{gap:6px 14px;margin:-4px auto 5px}
+.sb-switch{font-size:12px;gap:6px}
+.sb-track{width:30px;height:17px}.sb-track i{width:11px;height:11px}
+.sb-switch input:checked+.sb-track i{transform:translateX(13px)}
+.sb-title input[type=text]{padding:3px 9px;border-radius:8px;font-size:12.5px}
+.sb-cap{font-size:11.5px}.sb-cap svg{width:13px;height:13px}
+.sheetbar .seg{position:relative;gap:2px}
+.sheetbar .seg button{padding:3px 9px;font-size:11.5px;border-radius:8px;line-height:17px;z-index:1}
+.sheetbar .seg button.active{background:transparent;box-shadow:none;border-color:transparent}
+.seg-pill{position:absolute;left:0;top:0;border-radius:8px;border:1px solid var(--accent);background:linear-gradient(145deg,#8fa2ff55,#5b6cff30);box-shadow:0 0 0 2px #8fa2ff2e,0 3px 12px #5b6cff55;pointer-events:none;transition:transform .28s cubic-bezier(.22,1,.36,1),width .28s cubic-bezier(.22,1,.36,1)}
+.sheet-ghost.gh{position:absolute;z-index:4;pointer-events:none}.gh .sheet-title{margin:0}
+.capturing .gh{display:none!important}@media print{.gh{display:none!important}}
+/* settings grouped into islands */
+.col-r>.controls{padding:14px}
+.isle{padding:4px 14px;border:1px solid #ffffff24;border-radius:18px;background:#ffffff0b}
+.isle+.isle{margin-top:13px}
+.isle .setting-option{margin:0;padding:12px 0;border:0;border-radius:0;background:transparent}
+.isle>*:not([hidden])~.setting-option,.isle>*:not([hidden])~.isle-row{border-top:1px solid #ffffff17}
+.isle .slider-head{margin-bottom:2px}.isle input[type=range]{margin:10px 0 5px}
+.isle-row{padding:12px 0}.isle label[data-i18n=fwLabel],.isle label[data-i18n=gridType]{margin:0}
+.isle .fw-options{margin-top:9px}.isle .fw-choice{gap:5px;padding:8px 4px;border-radius:14px}.isle .fw-sample{font-size:24px}
+.isle label[data-i18n=gridType]{padding-top:10px}.isle .isle-row+label[data-i18n=gridType]{border-top:1px solid #ffffff17}
+.isle .grid-options{margin:9px 0 10px}.isle .grid-choice{padding:8px 4px;border-radius:14px}.isle .grid-sample{width:44px;height:44px}
 /* save dialog */
 .modal{position:fixed;inset:0;z-index:80;display:grid;place-items:center;background:#02050dcc;padding:18px}
 .modal-card{width:min(420px,100%);border-radius:22px;padding:22px}
@@ -519,18 +553,18 @@ header h1{font-weight:800;letter-spacing:-.005em;background:none;-webkit-backgro
 </div>
 <div class="col col-r">
 <section class="panel glass controls">
+<div class="isle">
 <div class="setting-option">
 <label class="check-option" for="showInfo"><input id="showInfo" type="checkbox"> <span data-i18n="showInfo">Show pinyin and translation above each row</span></label>
 </div>
 <div class="slider-block setting-option" id="infoSizeBox" hidden>
 <div class="slider-head"><label for="infoSize" data-i18n="infoSizeLabel">Pinyin and translation size</label><span class="value" id="infoSizeVal">12</span></div>
-<input id="infoSize" type="range" min="8" max="24" value="12">
+<input id="infoSize" type="range" min="10" max="100" step="any" value="32.5">
 </div>
+</div>
+<div class="isle">
 <div class="setting-option">
 <label class="check-option" for="black"><input id="black" type="checkbox" checked> <span data-i18n="blackLabel">Black model characters</span><span class="setting-visual cell-visual" aria-hidden="true"><span class="mini-cell">你</span></span></label>
-</div>
-<div class="setting-option">
-<label class="check-option" for="fill"><input id="fill" type="checkbox"> <span data-i18n="fillLabel">Fill the rest of the sheet with empty cells</span></label>
 </div>
 <div class="slider-block setting-option">
 <div class="slider-head"><label for="gray" data-i18n="grayLabel">Gray tracing characters</label><div class="setting-visual cell-visual" aria-hidden="true"><span class="mini-cell gray-char">你</span></div><span class="value" id="grayVal">3</span></div>
@@ -538,29 +572,41 @@ header h1{font-weight:800;letter-spacing:-.005em;background:none;-webkit-backgro
 </div>
 <div class="slider-block setting-option" id="grayOpBox">
 <div class="slider-head"><label for="grayOp" data-i18n="grayOpLabel">Gray character opacity</label><div class="setting-visual cell-visual" aria-hidden="true"><span class="mini-cell gray-char" id="grayOpDemo">你</span></div><span class="value" id="grayOpVal">100%</span></div>
-<input id="grayOp" type="range" min="10" max="100" step="5" value="100">
+<input id="grayOp" type="range" min="10" max="100" step="any" value="100">
 </div>
+</div>
+<div class="isle">
 <div class="slider-block setting-option">
 <div class="slider-head"><label for="blank" data-i18n="blankLabel">Empty practice cells</label><div class="setting-visual cell-visual" aria-hidden="true"><span class="mini-cell empty-char"></span></div><span class="value" id="blankVal">6</span></div>
 <input id="blank" type="range" min="1" max="12" value="6">
+</div>
+<div class="setting-option">
+<label class="check-option" for="fill"><input id="fill" type="checkbox"> <span data-i18n="fillLabel">Fill the rest of the sheet with empty cells</span></label>
 </div>
 <div class="slider-block setting-option">
 <div class="slider-head"><label for="repeats" data-i18n="repeatLabel">Number of practice rows</label><div class="setting-visual repeat-visual" aria-hidden="true"><svg viewBox="0 0 42 28" role="img"><rect x="1" y="1" width="12" height="12" rx="1"/><rect x="15" y="1" width="12" height="12" rx="1"/><rect x="29" y="1" width="12" height="12" rx="1"/><rect x="1" y="15" width="12" height="12" rx="1"/><rect x="15" y="15" width="12" height="12" rx="1"/><rect x="29" y="15" width="12" height="12" rx="1"/></svg></div><span class="value" id="repeatsVal">1</span></div>
 <input id="repeats" type="range" min="1" max="6" value="1">
 </div>
+</div>
+<div class="isle">
+<div class="isle-row">
 <label data-i18n="fwLabel">Character font weight</label>
 <div class="fw-options" role="group" aria-label="Character font weight">
  <button type="button" class="fw-choice" data-w="800" aria-pressed="false"><span class="fw-sample" style="font-weight:800" aria-hidden="true">你</span><span data-i18n="fwThick">Thick</span></button>
  <button type="button" class="fw-choice active" data-w="400" aria-pressed="true"><span class="fw-sample" style="font-weight:400" aria-hidden="true">你</span><span data-i18n="fwMedium">Medium</span></button>
  <button type="button" class="fw-choice" data-w="200" aria-pressed="false"><span class="fw-sample" style="font-weight:200" aria-hidden="true">你</span><span data-i18n="fwThin">Thin</span></button>
 </div>
+</div>
 <label data-i18n="gridType">Grid type</label>
 <div class="grid-options" role="group" aria-label="Grid type">
  <button type="button" class="grid-choice active" data-style="grid" aria-label="Plus" aria-pressed="true"><span class="grid-sample tianzi" aria-hidden="true"></span></button>
  <button type="button" class="grid-choice" data-style="mizi" aria-label="X" aria-pressed="false"><span class="grid-sample mizi" aria-hidden="true"></span></button>
  <button type="button" class="grid-choice" data-style="huimi" aria-label="Plus and X" aria-pressed="false"><span class="grid-sample huimi" aria-hidden="true"></span></button>
+ <button type="button" class="grid-choice" data-style="plain" aria-label="Empty" aria-pressed="false"><span class="grid-sample" aria-hidden="true"></span></button>
+ <button type="button" class="grid-choice" data-style="dot" aria-label="Dot" aria-pressed="false"><span class="grid-sample dot" aria-hidden="true"></span></button>
 </div>
-<select id="style" aria-hidden="true" tabindex="-1" style="display:none"><option value="grid"></option><option value="mizi"></option><option value="huimi"></option></select>
+</div>
+<select id="style" aria-hidden="true" tabindex="-1" style="display:none"><option value="grid"></option><option value="mizi"></option><option value="huimi"></option><option value="plain"></option><option value="dot"></option></select>
 </section>
 </div>
 </div>
@@ -635,7 +681,7 @@ header h1{font-weight:800;letter-spacing:-.005em;background:none;-webkit-backgro
 <article class="glass gcard"><div><h3><span class="gnum">1</span><span data-l="en">Enter characters</span><span data-l="pl">Wpisz znaki</span></h3><p data-l="en">Type Chinese characters or words in the first box, one per line or separated by spaces or commas. Known words stay together in one row (你好), anything else is split into single characters. Duplicates are removed.</p><p data-l="pl">Wpisz chińskie znaki lub słowa w pierwszym polu: po jednym w wierszu albo oddzielone spacją lub przecinkiem. Znane słowa zostają razem w jednym rzędzie (你好), pozostałe są dzielone na pojedyncze znaki. Powtórzenia są usuwane.</p></div><div><div class="mock">你好<br>中国<br>学习</div></div></article>
 <article class="glass gcard"><div><h3><span class="gnum">2</span><span data-l="en">Title and name field</span><span data-l="pl">Tytuł i pole na imię</span></h3><p data-l="en">The bar above the sheet is always visible: on the left switch the title on or off and type it (or just click the title on the sheet), on the right choose the field in the sheet’s top-right corner: none, name, or name and class. The bar is never printed. The title also becomes the file name of the downloaded PDF.</p><p data-l="pl">Pasek nad arkuszem jest zawsze widoczny: po lewej włączasz lub wyłączasz tytuł i go wpisujesz (możesz też kliknąć tytuł na arkuszu), po prawej wybierasz pole w prawym górnym rogu arkusza: brak, imię albo imię i klasa. Pasek nie jest drukowany. Tytuł staje się też nazwą pobranego pliku PDF.</p></div><div><div class="demo"><div class="sheet-title"><strong>汉字书写练习</strong><span class="name-line">Name: ____________  Class: ______</span></div></div></div></article>
 <article class="glass gcard"><div><h3><span class="gnum">3</span><span data-l="en">Build a practice row</span><span data-l="pl">Zbuduj wiersz ćwiczeń</span></h3><p data-l="en">Every row has a black model character, gray characters to trace and empty cells for free writing. Use the checkbox and the sliders to set how many of each there are and how many rows each character gets. The summary under the sliders shows the totals.</p><p data-l="pl">Każdy wiersz ma czarny znak wzorcowy, szare znaki do obrysowania i puste kratki do pisania. Pole wyboru i suwaki ustawiają, ile jest czego i ile wierszy dostaje każdy znak. Podsumowanie pod suwakami pokazuje sumy.</p></div><div><div class="demo" data-demo="row"></div><div class="legend"><span><span class="mini-cell">你</span><span data-l="en">black model</span><span data-l="pl">czarny wzór</span></span><span><span class="mini-cell gray-char">你</span><span data-l="en">gray tracing</span><span data-l="pl">szary do obrysowania</span></span><span><span class="mini-cell empty-char"></span><span data-l="en">empty</span><span data-l="pl">pusta</span></span></div></div></article>
-<article class="glass gcard"><div><h3><span class="gnum">4</span><span data-l="en">Pick a grid</span><span data-l="pl">Wybierz kratkę</span></h3><p data-l="en">There are three grid styles: a plus, an X, or a plus and an X laid over each other.</p><p data-l="pl">Są trzy rodzaje kratek: sam plus, sam X albo plus i X nałożone na siebie.</p></div><div><div class="demo" data-demo="grids"></div></div></article>
+<article class="glass gcard"><div><h3><span class="gnum">4</span><span data-l="en">Pick a grid</span><span data-l="pl">Wybierz kratkę</span></h3><p data-l="en">There are five grid styles: a plus, an X, a plus and an X together, an empty cell, or a small dot in the middle.</p><p data-l="pl">Jest pięć rodzajów kratek: sam plus, sam X, plus i X razem, pusta kratka albo mała kropka na środku.</p></div><div><div class="demo" data-demo="grids"></div></div></article>
 <article class="glass gcard"><div><h3><span class="gnum">5</span><span data-l="en">Extra options</span><span data-l="pl">Dodatkowe opcje</span></h3><p data-l="en">Pinyin and translation shows the reading and meaning above each row. Fill the rest of the sheet adds empty rows with the chosen grid until the A4 page is full. It is off by default. With pinyin on, an extra slider sets the size of the small text. When a character has several practice rows, the pinyin is shown once, above the first row.</p><p data-l="pl">Pinyin i tłumaczenie pokazuje wymowę i znaczenie nad każdym wierszem. Wypełnienie reszty arkusza dodaje puste wiersze z wybraną kratką, aż strona A4 będzie pełna. Domyślnie jest wyłączone. Gdy pinyin jest włączony, dodatkowy suwak ustawia rozmiar małego tekstu. Gdy znak ma kilka wierszy ćwiczeń, pinyin jest pokazany jeden raz, nad pierwszym wierszem.</p></div><div><div class="demo"><div class="row-info"><span class="pinyin">nǐ hǎo</span><span class="meaning">hello</span></div><div class="practice-row" data-demo="info" style="margin-top:6px"></div></div></div></article>
 <article class="glass gcard solo"><div><h3><span class="gnum">6</span><span data-l="en">Many sheets</span><span data-l="pl">Wiele arkuszy</span></h3><p data-l="en">When there are too many rows for one sheet, more A4 sheets are added automatically and a row that does not fit moves to the next sheet. Use the arrows under the preview or click a small numbered preview on its right to switch sheets. Download PDF and Print include all sheets.</p><p data-l="pl">Gdy wierszy jest za dużo na jeden arkusz, automatycznie dodawane są kolejne arkusze A4, a wiersz, który się nie mieści, przechodzi na następny. Strzałki pod podglądem lub małe ponumerowane podglądy po jego prawej stronie przełączają arkusze. Pobierz PDF i Drukuj obejmują wszystkie arkusze.</p></div></article>
 <article class="glass gcard solo"><div><h3><span class="gnum">7</span><span data-l="en">Print or save</span><span data-l="pl">Drukuj lub zapisz</span></h3><p data-l="en">Download PDF saves the sheet as a PDF named after your title. Print opens the print dialog: choose A4 and no margins. The EN and PL buttons at the top switch the language.</p><p data-l="pl">Pobierz PDF zapisuje arkusz jako plik PDF nazwany tak jak Twój tytuł. Drukuj otwiera okno drukowania: wybierz A4 i brak marginesów. Przyciski EN i PL na górze zmieniają język.</p></div></article>
@@ -1281,7 +1327,7 @@ function infoFor(term){
  return [pinyinFor(term),meaning||''];
 }
 function addLines(cell,kind){
- ({grid:['lv','lh'],mizi:['ld ld1','ld ld2'],huimi:['lv','lh','ld ld1','ld ld2']})[kind].forEach(c=>{const l=document.createElement('i');l.className='ln '+c;cell.appendChild(l)});
+ ({grid:['lv','lh'],mizi:['ld ld1','ld ld2'],huimi:['lv','lh','ld ld1','ld ld2'],plain:[],dot:['dt']})[kind].forEach(c=>{const l=document.createElement('i');l.className='ln '+c;cell.appendChild(l)});
 }
 function mkUnit(term,kind,total,black,gray,showInfo,info,nRows,uns,ed){
  const g=document.createElement('div');g.className='practice-group '+(showInfo?'joined':'spread');
@@ -1341,14 +1387,18 @@ function mkTitleZone(L){
  });
  z.appendChild(b);return z;
 }
+/* the slider shows 10-100 %; the sheet and saved templates use a text size of 8-24 */
+const infoPx=()=>+(8+($('infoSize').value-10)*16/90).toFixed(2);
+const infoPct=px=>10+(Math.min(24,Math.max(8,Number.isFinite(+px)?+px:12))-8)*90/16;
 function render(){
  commitEdit();closePop();drag=null;
  const terms=getTerms(),gray=+$('gray').value,black=$('black').checked?1:0,blank=+$('blank').value,repeats=+$('repeats').value,kind=$('style').value,total=gray+black+blank,showInfo=$('showInfo').checked;
- ['gray','blank','repeats','infoSize'].forEach(id=>$(id+'Val').textContent=$(id).value);
- $('grayOpVal').textContent=$('grayOp').value+'%';$('grayOpBox').hidden=gray<1;
+ ['gray','blank','repeats'].forEach(id=>$(id+'Val').textContent=Math.round($(id).value));
+ $('infoSizeVal').textContent=Math.round($('infoSize').value)+'%';
+ $('grayOpVal').textContent=Math.round($('grayOp').value)+'%';$('grayOpBox').hidden=gray<1;
  document.documentElement.style.setProperty('--gop',$('grayOp').value/100);document.documentElement.style.setProperty('--gw',fontW);$('grayOpDemo').style.opacity=$('grayOp').value/100;
  $('infoSizeBox').hidden=!showInfo;
- document.documentElement.style.setProperty('--info',$('infoSize').value);
+ document.documentElement.style.setProperty('--info',infoPx());
  const t=translations[lang],showT=$('showTitle').checked,gap=9;
  $('titleText').disabled=!showT;$('titleText').placeholder=t.sheetTitle;
  const st=document.createElement('div');st.className='sheet-title';
@@ -1413,28 +1463,77 @@ function showPage(i){
  if(a){box.scrollTop=a.offsetTop-(box.clientHeight-a.offsetHeight)/2;box.scrollLeft=a.offsetLeft-(box.clientWidth-a.offsetWidth)/2}
  if(prev!==cur){paintLayer(cur);updateEdUI()}
 }
+/* keep the small previews no lower than the bottom edge of the big sheet */
+function fitThumbs(){
+ const stage=document.querySelector('.stage'),page=$('pages').querySelector('.page.current');if(!page)return;
+ const s=stage.getBoundingClientRect(),p=page.getBoundingClientRect(),box=$('thumbs');
+ box.style.setProperty('--thumbs-top',(p.top-s.top)+'px');
+ box.style.setProperty('--thumbs-h',p.height+'px');
+ box.style.setProperty('--thumbs-gap',(s.bottom-p.bottom)+'px');
+}
+new ResizeObserver(()=>requestAnimationFrame(fitThumbs)).observe(document.querySelector('.stage'));
+/* the list has 12px of spare room for the glow; thumbnails scrolled into it are clipped away */
+function clipThumbs(){
+ const box=$('thumbs');
+ box.style.setProperty('--clip-top',box.scrollTop>1?'12px':'0px');
+ box.style.setProperty('--clip-bottom',box.scrollTop+box.clientHeight<box.scrollHeight-1?'12px':'0px');
+}
+$('thumbs').addEventListener('scroll',clipThumbs);
+new ResizeObserver(()=>requestAnimationFrame(clipThumbs)).observe($('thumbs'));
 function buildThumbs(){
  const box=$('thumbs');box.textContent='';
- const H=lastW*297/210,k=100/lastW;
+ const H=lastW*297/210,k=108/lastW;
  [...$('pages').children].forEach((p,i)=>{
   const b=document.createElement('button');b.type='button';b.className='thumb';b.setAttribute('aria-label',translations[lang].page+' '+(i+1));
   const tin=document.createElement('div');tin.className='tin';tin.style.cssText=`width:${lastW}px;height:${H}px;transform:scale(${k})`;
   const c=p.cloneNode(true);c.classList.remove('current');c.querySelectorAll('.ed-sel,.ed-ring,.row-del,.uns-tag,.uns-pop,.sheet-ghost,.tz-bar,.nz-pop,.tz-off').forEach(e=>e.remove());c.querySelectorAll('[contenteditable]').forEach(e=>{e.removeAttribute('contenteditable');e.removeAttribute('role');e.removeAttribute('aria-label')});c.style.cssText=`width:${lastW}px;height:${H}px;max-width:none`;
-  tin.appendChild(c);const n=document.createElement('b');n.textContent=i+1;
-  b.append(tin,n);
+  tin.appendChild(c);const sh=document.createElement('span');sh.className='tsh';sh.appendChild(tin);const n=document.createElement('b');n.textContent=i+1;
+  b.append(sh,n);
   if(p.dataset.unsup){const w=document.createElement('i');w.className='warn';w.textContent='!';w.title=translations[lang].unsPage;b.appendChild(w);b.setAttribute('aria-label',translations[lang].page+' '+(i+1)+' – '+translations[lang].unsPage)}
   else if(p.dataset.edited){const w=document.createElement('i');w.className='warn ok';w.textContent='✓';w.title=translations[lang].cuBoxEdited;b.appendChild(w)}
   b.addEventListener('click',()=>showPage(i));box.appendChild(b);
  });
- showPage(cur);
+ showPage(cur);clipThumbs();
 }
-['chars','gray','grayOp','black','blank','repeats','style','showInfo','infoSize','fill','showTitle'].forEach(id=>$(id).addEventListener('input',render));
+/* sliding highlight behind the selected name option */
+const segBox=document.querySelector('.sheetbar .seg'),segPill=document.createElement('span');
+segPill.className='seg-pill';segBox.prepend(segPill);
+function movePill(){const a=segBox.querySelector('button.active');if(!a)return;segPill.style.width=a.offsetWidth+'px';segPill.style.height=a.offsetHeight+'px';segPill.style.transform=`translate(${a.offsetLeft}px,${a.offsetTop}px)`}
+new ResizeObserver(()=>requestAnimationFrame(movePill)).observe(segBox);
+segBox.querySelectorAll('button').forEach(b=>new ResizeObserver(()=>requestAnimationFrame(movePill)).observe(b));
+/* run a title / name-field change and animate the difference on the first sheet */
+function animateSheet(change){
+ const first=()=>$('pages').firstElementChild;
+ const parts=pg=>{const q=s=>pg&&pg.querySelector(':scope>.sheet-title'+s);return{all:q(''),title:q('>.tz'),name:q('>.name-line'),rows:pg&&pg.querySelector(':scope>.rows')}};
+ const rel=(el,pg)=>{const a=el.getBoundingClientRect(),b=pg.getBoundingClientRect();return{x:a.left-b.left-pg.clientLeft,y:a.top-b.top-pg.clientTop,w:a.width}};
+ const pg0=first(),o=parts(pg0),was={};
+ for(const k of ['all','title','name','rows'])if(o[k])was[k]={el:o[k],text:o[k].textContent,...rel(o[k],pg0)};
+ change();movePill();
+ const pg=first();if(!pg||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+ const n=parts(pg),opt={duration:280,easing:'cubic-bezier(.22,1,.36,1)'};
+ const enter=el=>el.animate([{opacity:0,transform:'translateY(-8px)'},{opacity:1,transform:'none'}],opt);
+ const leave=old=>{
+  const g=document.createElement('div');g.className='sheet-ghost gh';g.style.cssText=`left:${old.x}px;top:${old.y}px;width:${Math.ceil(old.w)+1}px`;
+  let c=old.el.cloneNode(true);c.querySelectorAll('[contenteditable]').forEach(e=>e.removeAttribute('contenteditable'));
+  if(!c.classList.contains('sheet-title')){const w=document.createElement('div');w.className='sheet-title';w.style.cssText='border:0;padding:0';w.appendChild(c);c=w}
+  g.appendChild(c);pg.appendChild(g);
+  g.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY(-8px)'}],{...opt,duration:200,fill:'forwards'});setTimeout(()=>g.remove(),220);
+ };
+ if(!was.all!==!n.all){if(n.all)enter(n.all);else leave(was.all)}
+ else for(const k of ['title','name']){
+  if(was[k]&&n[k]&&was[k].text===n[k].textContent)continue;
+  if(was[k])leave(was[k]);if(n[k])enter(n[k]);
+ }
+ if(was.rows&&n.rows){const d=was.rows.y-rel(n.rows,pg).y;if(Math.abs(d)>1)n.rows.animate([{transform:`translateY(${d}px)`},{transform:'none'}],opt)}
+}
+$('showTitle').addEventListener('input',()=>animateSheet(render));
+['chars','gray','grayOp','black','blank','repeats','style','showInfo','infoSize','fill'].forEach(id=>$(id).addEventListener('input',render));
 let ttT;$('titleText').addEventListener('input',()=>{clearTimeout(ttT);ttT=setTimeout(render,140)});
 $('titleText').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key==='Escape'){e.preventDefault();e.target.blur()}});
 document.querySelectorAll('.grid-choice').forEach(button=>button.addEventListener('click',()=>{ $('style').value=button.dataset.style; document.querySelectorAll('.grid-choice').forEach(item=>{const active=item===button;item.classList.toggle('active',active);item.setAttribute('aria-pressed',String(active));});render(); }));
 function setFontW(w){fontW=[200,400,800].includes(+w)?+w:400;document.querySelectorAll('.fw-choice').forEach(b=>{const a=+b.dataset.w===fontW;b.classList.toggle('active',a);b.setAttribute('aria-pressed',String(a))});try{if(document.fonts)document.fonts.load(fontW+' 40px "Noto Sans SC"','你好')}catch(e){}}
 document.querySelectorAll('.fw-choice').forEach(b=>b.addEventListener('click',()=>{setFontW(b.dataset.w);render()}));
-document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>{nameMode=b.dataset.name;document.querySelectorAll('.seg button').forEach(x=>x.classList.toggle('active',x===b));render()}));
+document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>animateSheet(()=>{nameMode=b.dataset.name;document.querySelectorAll('.seg button').forEach(x=>x.classList.toggle('active',x===b));render()})));
 /* ===================== Sheet editor ===================== */
 const BW=794,BH=1123,pagesEl=$('pages');
 const ED={tool:'select',color:'#111111',pen:3,fs:26,b:false,i:false,rw:3,fill:false,er:16,sel:null,undo:[],redo:[],pre:null};
@@ -1806,11 +1905,11 @@ updateEdUI();
 /* ===================== Templates (.txt) ===================== */
 function safeName(v){return String(v||'').replace(/[\\/:*?"<>|\u0000-\u001f]+/g,' ').replace(/\s+/g,' ').trim().slice(0,60)}
 function setGridStyle(v){$('style').value=v;document.querySelectorAll('.grid-choice').forEach(it=>{const a=it.dataset.style===v;it.classList.toggle('active',a);it.setAttribute('aria-pressed',String(a))})}
-function setNameMode(v){nameMode=v;document.querySelectorAll('.seg button').forEach(x=>x.classList.toggle('active',x.dataset.name===v))}
+function setNameMode(v){nameMode=v;document.querySelectorAll('.seg button').forEach(x=>x.classList.toggle('active',x.dataset.name===v));movePill()}
 function tplMsg(txt){$('tplMsg').textContent=txt}
 function collectTpl(name){
  return{app:'cn-worksheet-template',version:1,name,created:new Date().toISOString(),
-  settings:{chars:$('chars').value,gray:+$('gray').value,grayOp:+$('grayOp').value,black:$('black').checked,blank:+$('blank').value,repeats:+$('repeats').value,style:$('style').value,showInfo:$('showInfo').checked,infoSize:+$('infoSize').value,fill:$('fill').checked,showTitle:$('showTitle').checked,titleText:$('titleText').value,nameMode,fw:fontW},
+  settings:{chars:$('chars').value,gray:+$('gray').value,grayOp:+$('grayOp').value,black:$('black').checked,blank:+$('blank').value,repeats:+$('repeats').value,style:$('style').value,showInfo:$('showInfo').checked,infoSize:infoPx(),fill:$('fill').checked,showTitle:$('showTitle').checked,titleText:$('titleText').value,nameMode,fw:fontW},
   custom:Object.fromEntries(getTerms().filter(tm=>isEdited(tm)).map(tm=>[tm,custom[tm]])),
   annotations:ann};
 }
@@ -1836,10 +1935,10 @@ function applyTpl(d){
  if(!d||d.app!=='cn-worksheet-template'||!d.settings||typeof d.settings!=='object')throw new Error('bad');
  const s=d.settings,num=(v,a,b,df)=>{v=Math.round(+v);return Number.isFinite(v)?Math.min(b,Math.max(a,v)):df};
  $('chars').value=String(s.chars==null?'':s.chars).slice(0,6000);
- $('gray').value=num(s.gray,0,8,3);$('grayOp').value=num(s.grayOp,10,100,100);$('blank').value=num(s.blank,1,12,6);$('repeats').value=num(s.repeats,1,6,1);$('infoSize').value=num(s.infoSize,8,24,12);
+ $('gray').value=num(s.gray,0,8,3);$('grayOp').value=num(s.grayOp,10,100,100);$('blank').value=num(s.blank,1,12,6);$('repeats').value=num(s.repeats,1,6,1);$('infoSize').value=infoPct(s.infoSize);
  $('black').checked=!!s.black;$('showInfo').checked=!!s.showInfo;$('fill').checked=!!s.fill;$('showTitle').checked=!!s.showTitle;
  $('titleText').value=String(s.titleText||'').slice(0,80);
- setGridStyle(['grid','mizi','huimi'].includes(s.style)?s.style:'grid');
+ setGridStyle(['grid','mizi','huimi','plain','dot'].includes(s.style)?s.style:'grid');
  setNameMode(['none','name','class'].includes(s.nameMode)?s.nameMode:'none');
  if(s.fw!==undefined)setFontW(s.fw);
  document.querySelectorAll('input[type=range]').forEach(paintRange);
@@ -2165,7 +2264,7 @@ function demo(el,list,cols){
 }
 function buildDemos(){
  document.querySelectorAll('[data-demo=row]').forEach(el=>demo(el,[['grid','black'],['grid','gray'],['grid','gray'],['grid','gray'],['grid','empty'],['grid','empty'],['grid','empty'],['grid','empty']],8));
- document.querySelectorAll('[data-demo=grids]').forEach(el=>demo(el,[['grid','black'],['mizi','black'],['huimi','black']],3));
+ document.querySelectorAll('[data-demo=grids]').forEach(el=>demo(el,[['grid','black'],['mizi','black'],['huimi','black'],['plain','black'],['dot','gray']],5));
  document.querySelectorAll('[data-demo=info]').forEach(el=>{el.style.setProperty('--cols',6);el.parentElement.style.maxWidth='100%';
   el.textContent='';['black','gray','gray','empty','empty','empty'].forEach(t=>{const c=document.createElement('div');c.className='cell grid '+t;addLines(c,'grid');if(t!=='empty'){const g=document.createElement('span');g.className='glyph';g.textContent='你';c.appendChild(g)}el.appendChild(c)})});
 }
@@ -2198,7 +2297,7 @@ function ckDel(n){
 function scheduleSave(){clearTimeout(saveT);saveT=setTimeout(saveState,350)}
 function saveState(){
  try{
-  const S={lang,gray:+$('gray').value,grayOp:+$('grayOp').value,black:$('black').checked,blank:+$('blank').value,repeats:+$('repeats').value,style:$('style').value,showInfo:$('showInfo').checked,infoSize:+$('infoSize').value,fill:$('fill').checked,showTitle:$('showTitle').checked,titleText:$('titleText').value.slice(0,80),nameMode,fw:fontW,
+  const S={lang,gray:+$('gray').value,grayOp:+$('grayOp').value,black:$('black').checked,blank:+$('blank').value,repeats:+$('repeats').value,style:$('style').value,showInfo:$('showInfo').checked,infoSize:infoPx(),fill:$('fill').checked,showTitle:$('showTitle').checked,titleText:$('titleText').value.slice(0,80),nameMode,fw:fontW,
    ed:{color:ED.color,pen:ED.pen,fs:ED.fs,b:ED.b,i:ED.i,rw:ED.rw,fill:ED.fill,er:ED.er}};
   ckSet('cw_s',encodeURIComponent(JSON.stringify(S)));
   const data={t:$('chars').value,c:Object.fromEntries(getTerms().filter(isEdited).map(tm=>[tm,custom[tm]]))};
@@ -2225,10 +2324,10 @@ function restoreState(){
   if(has('grayOp'))$('grayOp').value=num(s.grayOp,10,100,100);
   if(has('blank'))$('blank').value=num(s.blank,1,12,6);
   if(has('repeats'))$('repeats').value=num(s.repeats,1,6,1);
-  if(has('infoSize'))$('infoSize').value=num(s.infoSize,8,24,12);
+  if(has('infoSize'))$('infoSize').value=infoPct(s.infoSize);
   ['black','showInfo','fill','showTitle'].forEach(k=>{if(has(k))$(k).checked=!!s[k]});
   if(has('titleText'))$('titleText').value=String(s.titleText||'').slice(0,80);
-  if(has('style'))setGridStyle(['grid','mizi','huimi'].includes(s.style)?s.style:'grid');
+  if(has('style'))setGridStyle(['grid','mizi','huimi','plain','dot'].includes(s.style)?s.style:'grid');
   if(has('nameMode'))setNameMode(['none','name','class'].includes(s.nameMode)?s.nameMode:'none');
   if(has('fw'))setFontW(s.fw);
   const e=s.ed;
