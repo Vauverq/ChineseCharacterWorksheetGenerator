@@ -517,7 +517,7 @@ header h1{font-weight:800;letter-spacing:-.005em;background:none;-webkit-backgro
 .safe-wrap{position:relative;display:flow-root}
 .safe-wrap input{position:relative;z-index:1}
 /* 10 mm mark; 20px = thumb width, so it lines up with the thumb centre */
-.safe-tick{position:absolute;left:calc(10px + (100% - 20px)*7/27 - 1px);top:50%;width:2px;height:18px;margin-top:-5.5px;border-radius:2px;background:#ffffff8c;pointer-events:none}
+.safe-tick{position:absolute;left:calc(10px + (100% - 20px)*7/17 - 1px);top:50%;width:2px;height:18px;margin-top:-5.5px;border-radius:2px;background:#ffffff8c;pointer-events:none}
 </style>
 </head>
 <body>
@@ -577,7 +577,7 @@ header h1{font-weight:800;letter-spacing:-.005em;background:none;-webkit-backgro
 <div class="tpl-body" id="advBody"><div class="tpl-inner">
 <div style="padding:12px 14px 20px">
 <div class="slider-head"><label for="safe" data-i18n="safeLabel" style="margin:0">Margin</label><span class="value" id="safeVal">10.0 mm</span></div>
-<div class="safe-wrap"><i class="safe-tick" title="10 mm"></i><input id="safe" type="range" min="3" max="30" step="any" value="10"></div>
+<div class="safe-wrap"><i class="safe-tick" title="10 mm"></i><input id="safe" type="range" min="3" max="20" step="any" value="10"></div>
 </div>
 </div></div>
 </section>
@@ -1501,16 +1501,17 @@ function render(){
  const mrows=document.createElement('div');mrows.className='rows';
  mp.append(st,mrows);units.forEach(u=>mrows.appendChild(u));mrows.appendChild(probe);
  const cs=getComputedStyle(mp),full=W*297/210-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
- const titleH=st.hidden?0:st.offsetHeight+18,hs=units.map(u=>u.offsetHeight),rowH=probe.offsetHeight;
+ const hOf=e=>e.getBoundingClientRect().height;/* exact, unrounded heights */
+ const titleH=st.hidden?0:hOf(st)+18,hs=units.map(hOf),rowH=hOf(probe),squeeze=4;/* gaps may shrink by up to 4px */
  const pages=[{list:[],used:0,cap:full-titleH}];
  units.forEach((u,i)=>{
   let p=pages[pages.length-1];
-  if(p.used+hs[i]>p.cap&&p.list.length){p={list:[],used:0,cap:full};pages.push(p)}
+  if(p.used+hs[i]-p.cap>squeeze*p.list.length&&p.list.length){p={list:[],used:0,cap:full};pages.push(p)}
   p.list.push(u);p.used+=hs[i]+gap;
  });
  if(terms.length&&$('fill').checked&&rowH>0)pages.forEach(p=>{
-  const n=Math.floor((p.cap-p.used+gap)/(rowH+gap));
-  for(let i=0;i<n;i++)p.list.push(mkUnit('',kind,total,0,0,false,null));
+  const n=Math.floor((p.cap-p.used+gap+squeeze*(p.list.length-1))/(rowH+gap-squeeze));
+  for(let i=0;i<n;i++){p.list.push(mkUnit('',kind,total,0,0,false,null));p.used+=rowH+gap}
  });
  const host=$('pages');host.textContent='';
  pages.forEach((p,i)=>{
@@ -1522,6 +1523,8 @@ function render(){
   if(terms.length)p.list.forEach(u=>rows.appendChild(u));
   else rows.innerHTML='<p style="color:#777">'+t.emptyMessage+'</p>';
   pg.appendChild(rows);
+  const over=p.used-gap-p.cap;/* cqw keeps the tightened gap in proportion when printing */
+  if(over>0&&p.list.length>1)rows.style.gap=(gap-over/(p.list.length-1)-.05)*100/(W-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight))+'cqw';
   if(terms.length&&p.list.some(u=>u.dataset&&u.dataset.unsup))pg.dataset.unsup='1';
   else if(terms.length&&p.list.some(u=>u.dataset&&u.dataset.edited))pg.dataset.edited='1';
   const L=document.createElement('div');L.className='ed-layer';const ring=document.createElement('div');ring.className='ed-ring';L.appendChild(ring);pg.appendChild(L);
@@ -2621,7 +2624,7 @@ function restoreState(){
   if(has('repeats'))$('repeats').value=num(s.repeats,1,6,1);
   if(has('infoSize'))$('infoSize').value=infoPct(s.infoSize);
   ['black','showInfo','fill','showTitle'].forEach(k=>{if(has(k))$(k).checked=!!s[k]});
-  if(has('safe')&&Number.isFinite(+s.safe))$('safe').value=Math.min(30,Math.max(3,+s.safe));
+  if(has('safe')&&Number.isFinite(+s.safe))$('safe').value=Math.min(20,Math.max(3,+s.safe));
   if(has('titleText'))$('titleText').value=String(s.titleText||'').slice(0,80);
   if(has('style'))setGridStyle(['grid','mizi','huimi','plain','dot'].includes(s.style)?s.style:'grid');
   if(has('nameMode'))setNameMode(['none','name','class'].includes(s.nameMode)?s.nameMode:'none');
